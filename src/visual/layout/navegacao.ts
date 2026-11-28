@@ -7,6 +7,7 @@ import {
   HelpCircle,
   House,
   Layers,
+  LayoutGrid,
   Library,
   Settings,
   UserRound,
@@ -27,6 +28,7 @@ export const navegacao: Record<Perfil, ItemNav[]> = {
     { rotulo: "Relatórios", to: "/gestor/relatorios", icone: BarChart3 },
     { rotulo: "Conteúdo", to: "/gestor/conteudo", icone: Library },
     { rotulo: "Empresa", to: "/gestor/empresa", icone: Building2 },
+    { rotulo: "BMC", to: "/gestor/bmc", icone: LayoutGrid },
   ],
   funcionario: [
     { rotulo: "Início", to: "/funcionario", icone: House },
@@ -48,6 +50,7 @@ export const rotulosSecao: Record<string, string> = {
   demandas: "Demandas",
   trilhas: "Trilhas",
   avaliacoes: "Avaliações",
+  bmc: "BMC",
   relatorios: "Relatórios",
   conteudo: "Conteúdo",
   empresa: "Empresa",

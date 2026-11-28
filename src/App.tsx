@@ -2,6 +2,7 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { Ajuda } from "@/components/paginas/ajuda";
 import { AvaliacoesFuncionario } from "@/components/paginas/avaliacoes-funcionario";
 import { AvaliacoesGestor } from "@/components/paginas/avaliacoes-gestor";
+import { BmcGestor } from "@/components/paginas/bmc-gestor";
 import { Biblioteca } from "@/components/paginas/biblioteca";
 import { ColaboradoresGestor } from "@/components/paginas/colaboradores-gestor";
 import { ConteudoGestor } from "@/components/paginas/conteudo-gestor";
@@ -30,6 +31,7 @@ export function App() {
         <Route path="/gestor/relatorios" element={<RelatoriosGestor />} />
         <Route path="/gestor/conteudo" element={<ConteudoGestor />} />
         <Route path="/gestor/empresa" element={<EmpresaGestor />} />
+        <Route path="/gestor/bmc" element={<BmcGestor />} />
         <Route path="/gestor/ajuda" element={<Ajuda perfil="gestor" />} />
         <Route path="/gestor/configuracoes" element={<Configuracoes perfil="gestor" />} />
 

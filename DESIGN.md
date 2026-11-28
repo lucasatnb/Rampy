@@ -166,3 +166,4 @@ Concluída · Avançado · Intermediário. Português do Brasil, sem jargão té
 - Busca, sino e avatar são visuais (sem API); o gráfico é SVG próprio, sem Recharts.
 - Troca de perfil Gestor/Funcionário no header é recurso de demonstração, não aparece na referência.
 - **Demandas** (menu dos dois perfis) é funcionalidade nova, pedida fora das referências: gestor cria tarefa, colaborador envia entrega com texto e gestor aprova ou pede revisão; estados `Pendente → Entregue → Aprovada | Em revisão`. Sem backend.
+- **BMC** (menu do gestor) também é pedido novo: os 9 blocos do Canvas em cards estáticos, sem edição.
