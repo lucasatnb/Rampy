@@ -16,27 +16,17 @@ import {
   type Demanda,
   type StatusDemanda,
 } from "@/dados/demandas";
-import { CartaoTabela } from "@/components/componentes/cartao-tabela";
 import { ChipEstado } from "@/components/componentes/chip-estado";
-import { EstadoVazio } from "@/components/componentes/estado-vazio";
-import { Filtros, type OpcaoFiltro } from "@/components/componentes/filtros";
 import { LinhaKpis } from "@/components/componentes/cartao-kpi";
 import { PaginaInterna } from "@/components/componentes/pagina-interna";
+import { QuadroDemandas } from "@/components/componentes/quadro-demandas";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 
 export function DemandasGestor() {
   const demandas = useDemandas();
-  const [filtro, setFiltro] = useState("todas");
   const [novaAberta, setNovaAberta] = useState(false);
   const [detalhe, setDetalhe] = useState<Demanda | null>(null);
+  const [revisao, setRevisao] = useState<Demanda | null>(null);
   const [nota, setNota] = useState("");
   const [form, setForm] = useState({
     titulo: "",
@@ -47,17 +37,6 @@ export function DemandasGestor() {
 
   const contagem = (status: StatusDemanda) =>
     demandas.filter((d) => d.status === status).length;
-
-  const opcoes: OpcaoFiltro[] = [
-    { id: "todas", rotulo: "Todas", contagem: demandas.length },
-    { id: "Pendente", rotulo: "Pendentes", contagem: contagem("Pendente") },
-    { id: "Entregue", rotulo: "Entregues", contagem: contagem("Entregue") },
-    { id: "Aprovada", rotulo: "Aprovadas", contagem: contagem("Aprovada") },
-    { id: "Em revisão", rotulo: "Em revisão", contagem: contagem("Em revisão") },
-  ];
-
-  const visiveis =
-    filtro === "todas" ? demandas : demandas.filter((d) => d.status === filtro);
 
   function enviar(event: FormEvent) {
     event.preventDefault();
@@ -77,18 +56,34 @@ export function DemandasGestor() {
     setNovaAberta(false);
   }
 
-  function avaliar(aprovada: boolean) {
-    if (!detalhe) return;
-    avaliarDemanda(detalhe.id, aprovada, nota.trim() || undefined);
+  function mover(demanda: Demanda, destino: StatusDemanda) {
+    if (destino === "Aprovada") {
+      avaliarDemanda(demanda.id, true);
+      return;
+    }
+    if (destino === "Em revisão") {
+      setNota("");
+      setRevisao(demanda);
+    }
+  }
+
+  function confirmarRevisao(event: FormEvent) {
+    event.preventDefault();
+    if (!revisao) return;
+    avaliarDemanda(revisao.id, false, nota.trim() || undefined);
+    setRevisao(null);
     setNota("");
-    setDetalhe(null);
+  }
+
+  function destinos(demanda: Demanda): StatusDemanda[] {
+    return demanda.status === "Entregue" ? ["Aprovada", "Em revisão"] : [];
   }
 
   return (
     <PaginaInterna
       perfil="gestor"
       titulo="Demandas"
-      subtitulo="Envie pequenas tarefas aos colaboradores e acompanhe as entregas."
+      subtitulo="Arraste os cartões para acompanhar cada demanda até a aprovação."
       acao={
         <button
           type="button"
@@ -108,55 +103,14 @@ export function DemandasGestor() {
         ]}
       />
 
-      <Filtros opcoes={opcoes} valor={filtro} onChange={setFiltro} className="mb-4" />
-
-      {visiveis.length === 0 ? (
-        <EstadoVazio
-          titulo="Nenhuma demanda por aqui"
-          descricao="Crie uma nova demanda para enviar uma tarefa a um colaborador."
-        />
-      ) : (
-        <CartaoTabela>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Demanda</TableHead>
-                <TableHead>Colaborador</TableHead>
-                <TableHead>Prazo</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="w-20 text-right">Ação</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {visiveis.map((demanda) => (
-                <TableRow key={demanda.id}>
-                  <TableCell>
-                    <span className="block font-medium text-text">{demanda.titulo}</span>
-                    <span className="block max-w-md truncate text-xs text-text-dim">
-                      {demanda.descricao}
-                    </span>
-                  </TableCell>
-                  <TableCell className="text-text-dim">{demanda.destinatario}</TableCell>
-                  <TableCell className="text-text-dim">{formatarPrazo(demanda.prazo)}</TableCell>
-                  <TableCell><ChipEstado status={demanda.status} /></TableCell>
-                  <TableCell className="text-right">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setDetalhe(demanda);
-                        setNota("");
-                      }}
-                      className="min-h-11 rounded-pill px-3 text-sm font-semibold text-primary-on-soft hover:bg-primary-soft"
-                    >
-                      Ver
-                    </button>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </CartaoTabela>
-      )}
+      <QuadroDemandas
+        demandas={demandas}
+        mostrarColaborador
+        destinos={destinos}
+        rotuloDestino={(destino) => (destino === "Aprovada" ? "Aprovar" : "Pedir revisão")}
+        onMover={mover}
+        onAbrir={setDetalhe}
+      />
 
       <Sheet open={novaAberta} onOpenChange={setNovaAberta}>
         <SheetContent
@@ -274,33 +228,26 @@ export function DemandasGestor() {
                     </p>
                   </div>
                 ) : null}
-                {detalhe.status === "Entregue" ? (
-                  <label className="grid gap-2">
-                    <span className="font-medium text-text">
-                      Nota para o colaborador (opcional)
-                    </span>
-                    <textarea
-                      className={area}
-                      rows={3}
-                      value={nota}
-                      onChange={(e) => setNota(e.target.value)}
-                      placeholder="O que precisa ser ajustado?"
-                    />
-                  </label>
-                ) : null}
               </div>
               {detalhe.status === "Entregue" ? (
                 <div className="flex gap-3 border-t border-divider p-6">
                   <button
                     type="button"
-                    onClick={() => avaliar(false)}
+                    onClick={() => {
+                      setNota("");
+                      setRevisao(detalhe);
+                      setDetalhe(null);
+                    }}
                     className="min-h-11 flex-1 rounded-pill border border-border text-sm font-semibold text-text"
                   >
                     Pedir revisão
                   </button>
                   <button
                     type="button"
-                    onClick={() => avaliar(true)}
+                    onClick={() => {
+                      avaliarDemanda(detalhe.id, true);
+                      setDetalhe(null);
+                    }}
                     className="min-h-11 flex-1 rounded-pill bg-primary px-4 text-sm font-semibold text-primary-fg"
                   >
                     Aprovar
@@ -309,6 +256,53 @@ export function DemandasGestor() {
               ) : null}
             </div>
           ) : null}
+        </SheetContent>
+      </Sheet>
+
+      <Sheet open={revisao !== null} onOpenChange={(aberto) => !aberto && setRevisao(null)}>
+        <SheetContent
+          side="right"
+          className="w-full max-w-[440px] rounded-l-[24px] border-border bg-surface p-0"
+        >
+          <form onSubmit={confirmarRevisao} className="flex h-full flex-col">
+            <div className="border-b border-divider p-6">
+              <SheetTitle className="font-display text-lg font-semibold text-text">
+                Pedir revisão
+              </SheetTitle>
+              {revisao ? (
+                <p className="mt-2 text-sm text-text-dim">{revisao.titulo}</p>
+              ) : null}
+            </div>
+            <div className="flex-1 overflow-y-auto p-6">
+              <label className="grid gap-2 text-sm">
+                <span className="font-medium text-text">
+                  Nota para o colaborador (opcional)
+                </span>
+                <textarea
+                  className={area}
+                  rows={5}
+                  value={nota}
+                  onChange={(e) => setNota(e.target.value)}
+                  placeholder="O que precisa ser ajustado?"
+                />
+              </label>
+            </div>
+            <div className="flex gap-3 border-t border-divider p-6">
+              <button
+                type="button"
+                onClick={() => setRevisao(null)}
+                className="min-h-11 flex-1 rounded-pill border border-border text-sm font-semibold text-text"
+              >
+                Cancelar
+              </button>
+              <button
+                type="submit"
+                className="min-h-11 flex-1 rounded-pill bg-primary px-4 text-sm font-semibold text-primary-fg"
+              >
+                Pedir revisão
+              </button>
+            </div>
+          </form>
         </SheetContent>
       </Sheet>
     </PaginaInterna>
