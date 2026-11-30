@@ -15,9 +15,11 @@ import { campo } from "@/components/campo";
 import { Cartao } from "@/components/componentes/cartao";
 import { cn } from "@/lib/utils";
 import {
+  definirModelo,
   definirPadrao,
   formatarAtualizacao,
   mascararChave,
+  modelosDisponiveis,
   provedoresIA,
   removerChave,
   salvarChave,
@@ -33,8 +35,9 @@ const opcoesPadrao: { id: PadraoIA; nome: string }[] = [
 ];
 
 export function ChavesIA() {
-  const { chaves, padrao, atualizadoEm } = useChavesIA();
+  const { chaves, padrao, modelo, atualizadoEm } = useChavesIA();
   const atualizado = formatarAtualizacao(atualizadoEm);
+  const disponiveis = modelosDisponiveis(padrao, chaves);
 
   return (
     <Cartao titulo="Chaves de IA" icone={KeyRound}>
@@ -83,6 +86,34 @@ export function ChavesIA() {
               </button>
             );
           })}
+        </div>
+
+        <div className="mt-4 grid gap-2 border-t border-divider pt-4">
+          <label htmlFor="modelo-ia" className="text-sm font-medium text-text">
+            Modelo de IA
+          </label>
+          <select
+            id="modelo-ia"
+            className={campo}
+            value={modelo}
+            disabled={disponiveis.length === 0}
+            onChange={(event) => definirModelo(event.target.value)}
+          >
+            {disponiveis.length === 0 ? (
+              <option value="">Salve uma chave primeiro</option>
+            ) : null}
+            {disponiveis.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.nome}
+                {padrao === "automatico"
+                  ? ` · ${item.provedor === "google" ? "Google" : "NVIDIA"}`
+                  : ""}
+              </option>
+            ))}
+          </select>
+          <p className="text-xs text-text-dim">
+            Usado para gerar materiais das aulas e corrigir tarefas com IA.
+          </p>
         </div>
       </fieldset>
 

@@ -17,15 +17,22 @@ modelados nas próximas sessões.
 - `src/visual/marca.tsx`: marca centralizada (placeholder em Sora + seta até chegar o logo claro).
 - `src/visual/layout/`: `app-shell.tsx`, `sidebar.tsx`, `cabecalho.tsx`, `troca-perfil.tsx`, `navegacao.ts` — casca, menu, busca visual, sino, avatar e troca de perfil.
 - `src/visual/componentes/`: `cabecalho-pagina`, `cartao`, `cartao-kpi`, `cartao-tabela`, `progresso`, `grafico-evolucao` (SVG, sem Recharts), `filtros`, `chip-estado`, `donut`, `estado-vazio`, `pagina-interna`, `quadro-demandas` (Kanban com colunas por status, arrastar cards e menu “mover” para toque), `chaves-ia` (painel de chaves NVIDIA/Google).
-- `src/visual/paginas/`: inícios do gestor/funcionário e telas internas — gestor: `colaboradores-gestor`, `demandas-gestor`, `trilhas-gestor`, `avaliacoes-gestor`, `relatorios-gestor`, `conteudo-gestor`, `empresa-gestor`; funcionário: `demandas-funcionario`, `minhas-trilhas`, `biblioteca`, `avaliacoes-funcionario`, `meu-perfil`; comuns: `ajuda`, `configuracoes`, `em-breve` (reserva).
+- `src/visual/paginas/`: inícios do gestor/funcionário e telas internas — gestor: `colaboradores-gestor`, `demandas-gestor`, `trilhas-gestor`, `trilha-editor`, `avaliacoes-gestor`, `relatorios-gestor`, `conteudo-gestor`, `empresa-gestor`; funcionário: `demandas-funcionario`, `minhas-trilhas`, `biblioteca`, `avaliacoes-funcionario`, `meu-perfil`; comuns: `ajuda`, `configuracoes`, `em-breve` (reserva).
 - `src/dados/`: `gestor.ts`, `funcionario.ts`, `gestor-internas.ts` e `funcionario-internas.ts` — dados de exemplo estáticos, sem API.
 - `src/dados/demandas.ts`: store do fluxo de demandas (gestor cria → colaborador entrega → gestor aprova ou pede revisão). Persiste em `localStorage.rampy_demandas`; sem backend. `useDemandas()` usa `useSyncExternalStore`.
-- `src/dados/chaves-ia.ts`: chaves de IA do gestor (NVIDIA `nvapi-…` e Google `AIza…`), provedor padrão e data de atualização. Persiste em `localStorage.rampy_chaves_ia`; `useChavesIA()` usa `useSyncExternalStore`. Só é usado nas Configurações do gestor.
+- `src/dados/chaves-ia.ts`: chaves de IA do gestor (NVIDIA `nvapi-…` e Google `AIza…`), provedor padrão, modelo escolhido e data de atualização. Persiste em `localStorage.rampy_chaves_ia`; `useChavesIA()` usa `useSyncExternalStore`. Só é usado nas Configurações do gestor. `configuracaoIA()` devolve modelo + chave para `src/dados/ia.ts`.
+- `src/dados/ia.ts`: chamada direta aos modelos (Google Gemini e NVIDIA NIM) com a chave salva; `gerarMaterialDaAula()` monta o prompt do material escrito. Sem proxy/Worker; a chave fica no navegador.
+- `src/dados/trilhas.ts`: store das trilhas — trilha → aulas → blocos opcionais (vídeo, material, avaliação de tarefa ou de código Python/pytest). Persiste em `localStorage.rampy_trilhas`; sementes de exemplo; `useTrilhas()` usa `useSyncExternalStore`. Regra: cada aula precisa de pelo menos um bloco.
+- `src/visual/componentes/material-rico.tsx`: renderiza o Markdown do material (títulos, listas, código, citação) para a leitura do funcionário.
+- `src/visual/componentes/video-aula.tsx`: player a partir do link (YouTube/Vimeo/MP4/link externo).
+- `src/visual/componentes/previa-aula.tsx`: prévia da aula no sheet do gestor, com material renderizado e execução dos testes pytest no navegador.
+- `src/visual/executar-pytest.ts`: carrega Pyodide pelo CDN, roda `solucao.py` + testes e devolve saída/sucesso.
+- `src/visual/paginas/trilha-editor.tsx`: editor da trilha em `/gestor/trilhas/:id` — dados, aulas e os três blocos; ativação exige nome e pelo menos um bloco por aula.
 - `src/visual/chip.tsx`: etiquetas de status e categoria.
 - `src/visual/campo.ts`: campo visual reutilizável.
 - `src/visual/tela.tsx`: estrutura de tela e estatísticas.
 - `src/visual/utils.ts`: composição de classes.
-- `src/App.tsx`: rotas `/gestor`, `/funcionario` e seções; `/` redireciona para `/gestor`.
+- `src/App.tsx`: rotas `/gestor`, `/funcionario` e seções; `/gestor/trilhas/:id` abre o editor de trilha; `/` redireciona para `/gestor`.
 - `src/main.tsx`: entrada React.
 
 ## Fora da base ativa

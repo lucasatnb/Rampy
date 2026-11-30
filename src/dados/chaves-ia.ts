@@ -3,9 +3,31 @@ import { useSyncExternalStore } from "react";
 export type ProvedorIA = "nvidia" | "google";
 export type PadraoIA = "automatico" | ProvedorIA;
 
+export type ModeloIA = {
+  id: string;
+  nome: string;
+  provedor: ProvedorIA;
+};
+
+export const modelosIA: ModeloIA[] = [
+  { id: "gemini-2.5-flash", nome: "Gemini 2.5 Flash", provedor: "google" },
+  { id: "gemini-2.5-pro", nome: "Gemini 2.5 Pro", provedor: "google" },
+  {
+    id: "nvidia/llama-3.1-nemotron-70b-instruct",
+    nome: "Nemotron 70B",
+    provedor: "nvidia",
+  },
+  {
+    id: "meta/llama-3.1-70b-instruct",
+    nome: "Llama 3.1 70B",
+    provedor: "nvidia",
+  },
+];
+
 export type DadosChavesIA = {
   chaves: Partial<Record<ProvedorIA, string>>;
   padrao: PadraoIA;
+  modelo: string;
   atualizadoEm?: string;
 };
 
@@ -54,8 +76,19 @@ export function mascararChave(chave: string) {
   return `••••••••${limpa.slice(-4)}`;
 }
 
+export function modelosDisponiveis(
+  padrao: PadraoIA,
+  chaves: Partial<Record<ProvedorIA, string>>,
+) {
+  return modelosIA.filter(
+    (modelo) =>
+      Boolean(chaves[modelo.provedor]) &&
+      (padrao === "automatico" || modelo.provedor === padrao),
+  );
+}
+
 const CHAVE = "rampy_chaves_ia";
-const vazio: DadosChavesIA = { chaves: {}, padrao: "automatico" };
+const vazio: DadosChavesIA = { chaves: {}, padrao: "automatico", modelo: "" };
 const ouvintes = new Set<() => void>();
 let cache: DadosChavesIA | null = null;
 
@@ -74,12 +107,18 @@ function ler(): DadosChavesIA {
         dados.padrao === "nvidia" || dados.padrao === "google"
           ? dados.padrao
           : "automatico";
+      const padrao: PadraoIA =
+        padraoSalvo !== "automatico" && chaves[padraoSalvo]
+          ? padraoSalvo
+          : "automatico";
+      const disponiveis = modelosDisponiveis(padrao, chaves);
+      const modeloSalvo = typeof dados.modelo === "string" ? dados.modelo : "";
       cache = {
         chaves,
-        padrao:
-          padraoSalvo !== "automatico" && chaves[padraoSalvo]
-            ? padraoSalvo
-            : "automatico",
+        padrao,
+        modelo: disponiveis.some((m) => m.id === modeloSalvo)
+          ? modeloSalvo
+          : (disponiveis[0]?.id ?? ""),
         atualizadoEm:
           typeof dados.atualizadoEm === "string" ? dados.atualizadoEm : undefined,
       };
@@ -115,9 +154,14 @@ export function useChavesIA(): DadosChavesIA {
 
 export function salvarChave(provedor: ProvedorIA, chave: string) {
   const atual = ler();
+  const chaves = { ...atual.chaves, [provedor]: chave.trim() };
+  const disponiveis = modelosDisponiveis(atual.padrao, chaves);
   gravar({
     ...atual,
-    chaves: { ...atual.chaves, [provedor]: chave.trim() },
+    chaves,
+    modelo: disponiveis.some((m) => m.id === atual.modelo)
+      ? atual.modelo
+      : (disponiveis[0]?.id ?? ""),
   });
 }
 
@@ -125,17 +169,47 @@ export function removerChave(provedor: ProvedorIA) {
   const atual = ler();
   const chaves = { ...atual.chaves };
   delete chaves[provedor];
+  const padrao: PadraoIA =
+    atual.padrao === provedor ? "automatico" : atual.padrao;
+  const disponiveis = modelosDisponiveis(padrao, chaves);
   gravar({
     ...atual,
     chaves,
-    padrao: atual.padrao === provedor ? "automatico" : atual.padrao,
+    padrao,
+    modelo: disponiveis.some((m) => m.id === atual.modelo)
+      ? atual.modelo
+      : (disponiveis[0]?.id ?? ""),
   });
 }
 
 export function definirPadrao(padrao: PadraoIA) {
   const atual = ler();
   if (padrao !== "automatico" && !atual.chaves[padrao]) return;
-  gravar({ ...atual, padrao });
+  const disponiveis = modelosDisponiveis(padrao, atual.chaves);
+  gravar({
+    ...atual,
+    padrao,
+    modelo: disponiveis.some((m) => m.id === atual.modelo)
+      ? atual.modelo
+      : (disponiveis[0]?.id ?? ""),
+  });
+}
+
+export function definirModelo(id: string) {
+  const atual = ler();
+  const modelo = modelosIA.find((m) => m.id === id);
+  if (!modelo || !atual.chaves[modelo.provedor]) return;
+  if (atual.padrao !== "automatico" && atual.padrao !== modelo.provedor) return;
+  gravar({ ...atual, modelo: id });
+}
+
+export function configuracaoIA() {
+  const dados = ler();
+  const modelo = modelosIA.find((m) => m.id === dados.modelo);
+  if (!modelo) throw new Error("Escolha um modelo de IA em Configurações.");
+  const chave = dados.chaves[modelo.provedor];
+  if (!chave) throw new Error("Salve a chave do provedor em Configurações.");
+  return { modelo, chave };
 }
 
 export function formatarAtualizacao(iso?: string) {

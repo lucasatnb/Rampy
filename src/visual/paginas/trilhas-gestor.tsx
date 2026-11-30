@@ -1,12 +1,18 @@
 import { useState } from "react";
-import { BarChart3, FileEdit, Layers, Plus, Users } from "lucide-react";
-import { trilhasGestor } from "@/dados/gestor-internas";
+import { Link, useNavigate } from "react-router-dom";
+import { BarChart3, FileEdit, Layers, Play, Plus, Users } from "lucide-react";
 import { CartaoTabela } from "@/components/componentes/cartao-tabela";
 import { ChipEstado } from "@/components/componentes/chip-estado";
-import { BarraProgresso } from "@/components/componentes/progresso";
+import { EstadoVazio } from "@/components/componentes/estado-vazio";
 import { Filtros } from "@/components/componentes/filtros";
 import { LinhaKpis } from "@/components/componentes/cartao-kpi";
 import { PaginaInterna } from "@/components/componentes/pagina-interna";
+import {
+  contarBlocos,
+  criarTrilha,
+  formatarDataTrilha,
+  useTrilhas,
+} from "@/dados/trilhas";
 import {
   Table,
   TableBody,
@@ -16,30 +22,40 @@ import {
   TableRow,
 } from "@/components/ui/table";
 
-const abas = [
-  { id: "todas", rotulo: "Todas", contagem: 15 },
-  { id: "ativas", rotulo: "Ativas", contagem: 12 },
-  { id: "rascunhos", rotulo: "Rascunhos", contagem: 3 },
-  { id: "arquivadas", rotulo: "Arquivadas", contagem: 0 },
-];
-
 export function TrilhasGestor() {
+  const navigate = useNavigate();
+  const trilhas = useTrilhas();
   const [aba, setAba] = useState("todas");
-  const visiveis = trilhasGestor.filter((t) => {
+
+  const ativas = trilhas.filter((t) => t.status === "Ativa");
+  const rascunhos = trilhas.filter((t) => t.status === "Rascunho");
+  const aulas = trilhas.reduce((total, t) => total + t.aulas.length, 0);
+  const blocos = trilhas.reduce((total, t) => total + contarBlocos(t), 0);
+
+  const visiveis = trilhas.filter((t) => {
     if (aba === "ativas") return t.status === "Ativa";
     if (aba === "rascunhos") return t.status === "Rascunho";
-    if (aba === "arquivadas") return false;
     return true;
   });
+
+  const abas = [
+    { id: "todas", rotulo: "Todas", contagem: trilhas.length },
+    { id: "ativas", rotulo: "Ativas", contagem: ativas.length },
+    { id: "rascunhos", rotulo: "Rascunhos", contagem: rascunhos.length },
+  ];
 
   return (
     <PaginaInterna
       perfil="gestor"
       titulo="Trilhas de Treinamento"
-      subtitulo="Crie, organize e gerencie trilhas de desenvolvimento para sua equipe."
+      subtitulo="Monte aulas com vídeo, material escrito e avaliação para a sua equipe."
       acao={
         <button
           type="button"
+          onClick={() => {
+            const nova = criarTrilha();
+            navigate(`/gestor/trilhas/${nova.id}`);
+          }}
           className="inline-flex min-h-11 items-center gap-2 rounded-pill bg-primary px-5 text-sm font-semibold text-primary-fg hover:brightness-95 motion-reduce:transition-none"
         >
           <Plus size={18} aria-hidden="true" /> Nova trilha
@@ -48,47 +64,81 @@ export function TrilhasGestor() {
     >
       <LinhaKpis
         itens={[
-          { rotulo: "Trilhas ativas", valor: "12", icone: Layers },
-          { rotulo: "Em rascunho", valor: "3", icone: FileEdit },
-          { rotulo: "Atribuições", valor: "284", icone: Users },
-          { rotulo: "Conclusão média", valor: "78%", icone: BarChart3 },
+          { rotulo: "Trilhas ativas", valor: String(ativas.length), icone: Layers },
+          { rotulo: "Em rascunho", valor: String(rascunhos.length), icone: FileEdit },
+          { rotulo: "Aulas criadas", valor: String(aulas), icone: Play },
+          { rotulo: "Blocos de aula", valor: String(blocos), icone: BarChart3 },
         ]}
       />
 
       <Filtros opcoes={abas} valor={aba} onChange={setAba} className="mb-4" />
 
-      <CartaoTabela>
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Trilha</TableHead>
-              <TableHead>Colaboradores</TableHead>
-              <TableHead>Progresso médio</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead>Atualizada em</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {visiveis.map((trilha) => (
-              <TableRow key={trilha.nome}>
-                <TableCell>
-                  <span className="block font-medium text-text">{trilha.nome}</span>
-                  <span className="block text-xs text-text-dim">{trilha.descricao}</span>
-                </TableCell>
-                <TableCell className="text-text-dim">{trilha.pessoas}</TableCell>
-                <TableCell>
-                  <div className="flex items-center gap-3">
-                    <BarraProgresso valor={trilha.progresso} className="w-24" />
-                    <span className="text-xs font-semibold tabular-nums">{trilha.progresso}%</span>
-                  </div>
-                </TableCell>
-                <TableCell><ChipEstado status={trilha.status} /></TableCell>
-                <TableCell className="text-text-dim">{trilha.atualizada}</TableCell>
+      {visiveis.length === 0 ? (
+        <EstadoVazio
+          titulo="Nenhuma trilha por aqui"
+          descricao="Crie a primeira trilha e adicione aulas com vídeo, material ou avaliação."
+          acao={
+            <button
+              type="button"
+              onClick={() => {
+                const nova = criarTrilha();
+                navigate(`/gestor/trilhas/${nova.id}`);
+              }}
+              className="inline-flex min-h-11 items-center gap-2 rounded-pill bg-primary px-5 text-sm font-semibold text-primary-fg"
+            >
+              <Plus size={16} aria-hidden="true" /> Nova trilha
+            </button>
+          }
+        />
+      ) : (
+        <CartaoTabela>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Trilha</TableHead>
+                <TableHead>Aulas</TableHead>
+                <TableHead>Blocos</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead>Atualizada em</TableHead>
+                <TableHead className="text-right">Abrir</TableHead>
               </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </CartaoTabela>
+            </TableHeader>
+            <TableBody>
+              {visiveis.map((trilha) => (
+                <TableRow key={trilha.id}>
+                  <TableCell>
+                    <Link
+                      to={`/gestor/trilhas/${trilha.id}`}
+                      className="block font-medium text-text hover:underline"
+                    >
+                      {trilha.nome.trim() || "Nova trilha"}
+                    </Link>
+                    <span className="block text-xs text-text-dim">
+                      {trilha.descricao.trim() || "Sem descrição"}
+                    </span>
+                  </TableCell>
+                  <TableCell className="text-text-dim">{trilha.aulas.length}</TableCell>
+                  <TableCell className="text-text-dim">{contarBlocos(trilha)}</TableCell>
+                  <TableCell>
+                    <ChipEstado status={trilha.status} />
+                  </TableCell>
+                  <TableCell className="text-text-dim">
+                    {formatarDataTrilha(trilha.atualizadaEm)}
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <Link
+                      to={`/gestor/trilhas/${trilha.id}`}
+                      className="inline-flex min-h-9 items-center gap-1.5 rounded-pill border border-border px-3 text-xs font-semibold text-text hover:bg-surface-raised"
+                    >
+                      <Users size={13} aria-hidden="true" /> Editar
+                    </Link>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </CartaoTabela>
+      )}
     </PaginaInterna>
   );
 }

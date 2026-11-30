@@ -14,6 +14,7 @@ import { GestorInicio } from "@/components/paginas/gestor-inicio";
 import { MeuPerfil } from "@/components/paginas/meu-perfil";
 import { MinhasTrilhas } from "@/components/paginas/minhas-trilhas";
 import { RelatoriosGestor } from "@/components/paginas/relatorios-gestor";
+import { TrilhaEditor } from "@/components/paginas/trilha-editor";
 import { TrilhasGestor } from "@/components/paginas/trilhas-gestor";
 
 export function App() {
@@ -26,6 +27,7 @@ export function App() {
         <Route path="/gestor/colaboradores" element={<ColaboradoresGestor />} />
         <Route path="/gestor/demandas" element={<DemandasGestor />} />
         <Route path="/gestor/trilhas" element={<TrilhasGestor />} />
+        <Route path="/gestor/trilhas/:id" element={<TrilhaEditor />} />
         <Route path="/gestor/avaliacoes" element={<AvaliacoesGestor />} />
         <Route path="/gestor/relatorios" element={<RelatoriosGestor />} />
         <Route path="/gestor/conteudo" element={<ConteudoGestor />} />
