@@ -1,13 +1,14 @@
 import { useState } from "react";
-import { Camera, Check, Languages, Lock, Bell, UserRound, Palette } from "lucide-react";
+import { Camera, Check, Languages, Lock, Bell, UserRound, Palette, KeyRound } from "lucide-react";
 import { campo } from "@/components/campo";
 import { Cartao } from "@/components/componentes/cartao";
+import { ChavesIA } from "@/components/componentes/chaves-ia";
 import { EstadoVazio } from "@/components/componentes/estado-vazio";
 import { PaginaInterna } from "@/components/componentes/pagina-interna";
 import { cn } from "@/lib/utils";
 import type { Perfil } from "@/components/layout/navegacao";
 
-const secoes = [
+const secoesBase = [
   { id: "conta", rotulo: "Conta", icone: UserRound },
   { id: "notificacoes", rotulo: "Notificações", icone: Bell },
   { id: "aparencia", rotulo: "Aparência", icone: Palette },
@@ -15,7 +16,10 @@ const secoes = [
   { id: "seguranca", rotulo: "Segurança", icone: Lock },
 ];
 
+const secaoChavesIA = { id: "chaves-ia", rotulo: "Chaves de IA", icone: KeyRound };
+
 export function Configuracoes({ perfil }: { perfil: Perfil }) {
+  const secoes = perfil === "gestor" ? [...secoesBase, secaoChavesIA] : secoesBase;
   const [secao, setSecao] = useState("conta");
   const [nome, setNome] = useState("Lucas Oliveira");
   const [email, setEmail] = useState("lucas.oliveira@empresa.com");
@@ -24,7 +28,7 @@ export function Configuracoes({ perfil }: { perfil: Perfil }) {
     <PaginaInterna
       perfil={perfil}
       titulo="Configurações"
-      subtitulo="Gerencie sua conta, preferências e notificações da Rampy."
+      subtitulo="Gerencie sua conta, preferências e integrações da Rampy."
     >
       <div className="grid gap-4 lg:grid-cols-[220px_1fr]">
         <nav aria-label="Seções de configuração" className="flex gap-2 overflow-x-auto lg:flex-col">
@@ -93,6 +97,8 @@ export function Configuracoes({ perfil }: { perfil: Perfil }) {
               </button>
             </form>
           </Cartao>
+        ) : secao === "chaves-ia" && perfil === "gestor" ? (
+          <ChavesIA />
         ) : (
           <EstadoVazio
             titulo={`${secoes.find((s) => s.id === secao)?.rotulo ?? "Seção"}`}

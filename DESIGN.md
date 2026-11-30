@@ -166,3 +166,4 @@ Concluída · Avançado · Intermediário. Português do Brasil, sem jargão té
 - Busca, sino e avatar são visuais (sem API); o gráfico é SVG próprio, sem Recharts.
 - Troca de perfil Gestor/Funcionário no header é recurso de demonstração, não aparece na referência.
 - **Demandas** (menu dos dois perfis) é funcionalidade nova, pedida fora das referências: quadro no estilo Trello com colunas `Pendente · Entregue · Em revisão · Aprovada`; cards arrastáveis (desktop) e menu “mover” (toque). Gestor cria tarefa e, ao arrastar uma entrega, aprova ou pede revisão; colaborador arrasta a própria tarefa para Entregue e escreve o texto da entrega. Sem backend.
+- **Chaves de IA** (Configurações do gestor) também é pedido novo: campos para NVIDIA e Google, chave mascarada, substituir/remover com confirmação, preferência de provedor e aviso de que as chaves ficam no `localStorage` do navegador. Sem chamada de rede nem validação real — só conferência de prefixo.

@@ -16,10 +16,11 @@ modelados nas próximas sessões.
 - `src/visual/ui/`: Button, Card, Sheet, Skeleton, Sonner + Badge, Tabs, Input, Avatar, Progress, Table, Dropdown-menu (shadcn CLI).
 - `src/visual/marca.tsx`: marca centralizada (placeholder em Sora + seta até chegar o logo claro).
 - `src/visual/layout/`: `app-shell.tsx`, `sidebar.tsx`, `cabecalho.tsx`, `troca-perfil.tsx`, `navegacao.ts` — casca, menu, busca visual, sino, avatar e troca de perfil.
-- `src/visual/componentes/`: `cabecalho-pagina`, `cartao`, `cartao-kpi`, `cartao-tabela`, `progresso`, `grafico-evolucao` (SVG, sem Recharts), `filtros`, `chip-estado`, `donut`, `estado-vazio`, `pagina-interna`, `quadro-demandas` (Kanban com colunas por status, arrastar cards e menu “mover” para toque).
+- `src/visual/componentes/`: `cabecalho-pagina`, `cartao`, `cartao-kpi`, `cartao-tabela`, `progresso`, `grafico-evolucao` (SVG, sem Recharts), `filtros`, `chip-estado`, `donut`, `estado-vazio`, `pagina-interna`, `quadro-demandas` (Kanban com colunas por status, arrastar cards e menu “mover” para toque), `chaves-ia` (painel de chaves NVIDIA/Google).
 - `src/visual/paginas/`: inícios do gestor/funcionário e telas internas — gestor: `colaboradores-gestor`, `demandas-gestor`, `trilhas-gestor`, `avaliacoes-gestor`, `relatorios-gestor`, `conteudo-gestor`, `empresa-gestor`; funcionário: `demandas-funcionario`, `minhas-trilhas`, `biblioteca`, `avaliacoes-funcionario`, `meu-perfil`; comuns: `ajuda`, `configuracoes`, `em-breve` (reserva).
 - `src/dados/`: `gestor.ts`, `funcionario.ts`, `gestor-internas.ts` e `funcionario-internas.ts` — dados de exemplo estáticos, sem API.
 - `src/dados/demandas.ts`: store do fluxo de demandas (gestor cria → colaborador entrega → gestor aprova ou pede revisão). Persiste em `localStorage.rampy_demandas`; sem backend. `useDemandas()` usa `useSyncExternalStore`.
+- `src/dados/chaves-ia.ts`: chaves de IA do gestor (NVIDIA `nvapi-…` e Google `AIza…`), provedor padrão e data de atualização. Persiste em `localStorage.rampy_chaves_ia`; `useChavesIA()` usa `useSyncExternalStore`. Só é usado nas Configurações do gestor.
 - `src/visual/chip.tsx`: etiquetas de status e categoria.
 - `src/visual/campo.ts`: campo visual reutilizável.
 - `src/visual/tela.tsx`: estrutura de tela e estatísticas.
