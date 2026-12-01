@@ -3,6 +3,7 @@ import { Chip } from "@/components/chip";
 const mapa: Record<string, "neutro" | "acao" | "recompensa" | "sucesso" | "erro"> = {
   Ativa: "sucesso",
   Ativo: "sucesso",
+  Disponível: "acao",
   Concluída: "sucesso",
   Concluído: "sucesso",
   Aprovada: "sucesso",

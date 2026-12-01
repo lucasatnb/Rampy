@@ -9,9 +9,9 @@ import {
 import { area, campo } from "@/components/campo";
 import {
   avaliarDemanda,
-  colaboradoresDemandas,
   criarDemanda,
   formatarPrazo,
+  julgarDemanda,
   useDemandas,
   type Demanda,
   type StatusDemanda,
@@ -27,13 +27,13 @@ export function DemandasGestor() {
   const [novaAberta, setNovaAberta] = useState(false);
   const [detalhe, setDetalhe] = useState<Demanda | null>(null);
   const [revisao, setRevisao] = useState<Demanda | null>(null);
+  const [julgamento, setJulgamento] = useState<{
+    demanda: Demanda;
+    aprovar: boolean;
+  } | null>(null);
   const [nota, setNota] = useState("");
-  const [form, setForm] = useState({
-    titulo: "",
-    descricao: "",
-    destinatario: colaboradoresDemandas[0],
-    prazo: "",
-  });
+  const [textoJulgamento, setTextoJulgamento] = useState("");
+  const [form, setForm] = useState({ titulo: "", descricao: "", prazo: "" });
 
   const contagem = (status: StatusDemanda) =>
     demandas.filter((d) => d.status === status).length;
@@ -44,27 +44,24 @@ export function DemandasGestor() {
     criarDemanda({
       titulo: form.titulo.trim(),
       descricao: form.descricao.trim(),
-      destinatario: form.destinatario,
       prazo: form.prazo,
     });
-    setForm({
-      titulo: "",
-      descricao: "",
-      destinatario: colaboradoresDemandas[0],
-      prazo: "",
-    });
+    setForm({ titulo: "", descricao: "", prazo: "" });
     setNovaAberta(false);
   }
 
-  function mover(demanda: Demanda, destino: StatusDemanda) {
-    if (destino === "Aprovada") {
-      avaliarDemanda(demanda.id, true);
-      return;
-    }
-    if (destino === "Em revisão") {
-      setNota("");
-      setRevisao(demanda);
-    }
+  function abrirJulgamento(demanda: Demanda, aprovar: boolean) {
+    setDetalhe(null);
+    setTextoJulgamento(demanda.julgamento ?? "");
+    setJulgamento({ demanda, aprovar });
+  }
+
+  function salvarJulgamento(event: FormEvent) {
+    event.preventDefault();
+    if (!julgamento || !textoJulgamento.trim()) return;
+    julgarDemanda(julgamento.demanda.id, textoJulgamento, julgamento.aprovar);
+    setJulgamento(null);
+    setTextoJulgamento("");
   }
 
   function confirmarRevisao(event: FormEvent) {
@@ -79,11 +76,13 @@ export function DemandasGestor() {
     return demanda.status === "Entregue" ? ["Aprovada", "Em revisão"] : [];
   }
 
+  const recusas = (demanda: Demanda) => demanda.recusas ?? [];
+
   return (
     <PaginaInterna
       perfil="gestor"
       titulo="Demandas"
-      subtitulo="Arraste os cartões para acompanhar cada demanda até a aprovação."
+      subtitulo="Publique demandas, acompanhe quem pegou e julgue o desempenho de cada entrega."
       acao={
         <button
           type="button"
@@ -96,19 +95,30 @@ export function DemandasGestor() {
     >
       <LinhaKpis
         itens={[
-          { rotulo: "Pendentes", valor: String(contagem("Pendente")), icone: ClipboardList },
-          { rotulo: "Entregues", valor: String(contagem("Entregue")), icone: Send },
-          { rotulo: "Aprovadas", valor: String(contagem("Aprovada")), icone: CheckCircle2 },
+          { rotulo: "Disponíveis", valor: String(contagem("Disponível")), icone: ClipboardList },
+          {
+            rotulo: "Em andamento",
+            valor: String(contagem("Pendente") + contagem("Entregue")),
+            icone: Send,
+          },
           { rotulo: "Em revisão", valor: String(contagem("Em revisão")), icone: RotateCcw },
+          { rotulo: "Aprovadas", valor: String(contagem("Aprovada")), icone: CheckCircle2 },
         ]}
       />
 
       <QuadroDemandas
         demandas={demandas}
         mostrarColaborador
+        mostrarRecusas
         destinos={destinos}
         rotuloDestino={(destino) => (destino === "Aprovada" ? "Aprovar" : "Pedir revisão")}
-        onMover={mover}
+        onMover={(demanda, destino) => {
+          if (destino === "Aprovada") abrirJulgamento(demanda, true);
+          if (destino === "Em revisão") {
+            setNota("");
+            setRevisao(demanda);
+          }
+        }}
         onAbrir={setDetalhe}
       />
 
@@ -122,6 +132,9 @@ export function DemandasGestor() {
               <SheetTitle className="font-display text-lg font-semibold text-text">
                 Nova demanda
               </SheetTitle>
+              <p className="mt-2 text-sm text-text-dim">
+                A demanda fica disponível para quem estiver em treinamento escolher.
+              </p>
             </div>
             <div className="flex-1 space-y-4 overflow-y-auto p-6">
               <label className="grid gap-2 text-sm">
@@ -141,20 +154,8 @@ export function DemandasGestor() {
                   rows={4}
                   value={form.descricao}
                   onChange={(e) => setForm({ ...form, descricao: e.target.value })}
-                  placeholder="O que o colaborador precisa entregar?"
+                  placeholder="O que precisa ser entregue?"
                 />
-              </label>
-              <label className="grid gap-2 text-sm">
-                <span className="font-medium text-text">Colaborador</span>
-                <select
-                  className={campo}
-                  value={form.destinatario}
-                  onChange={(e) => setForm({ ...form, destinatario: e.target.value })}
-                >
-                  {colaboradoresDemandas.map((nome) => (
-                    <option key={nome} value={nome}>{nome}</option>
-                  ))}
-                </select>
               </label>
               <label className="grid gap-2 text-sm">
                 <span className="font-medium text-text">Prazo</span>
@@ -172,7 +173,7 @@ export function DemandasGestor() {
                 type="submit"
                 className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-pill bg-primary px-6 text-sm font-semibold text-primary-fg"
               >
-                <Send size={17} aria-hidden="true" /> Enviar demanda
+                <Send size={17} aria-hidden="true" /> Publicar demanda
               </button>
             </div>
           </form>
@@ -197,13 +198,27 @@ export function DemandasGestor() {
                 <dl className="grid grid-cols-2 gap-4 rounded-card bg-surface-raised p-4">
                   <div>
                     <dt className="text-xs text-text-dim">Colaborador</dt>
-                    <dd className="font-medium text-text">{detalhe.destinatario}</dd>
+                    <dd className="font-medium text-text">
+                      {detalhe.destinatario || "Ainda sem voluntário"}
+                    </dd>
                   </div>
                   <div>
                     <dt className="text-xs text-text-dim">Prazo</dt>
                     <dd className="font-medium text-text">{formatarPrazo(detalhe.prazo)}</dd>
                   </div>
                 </dl>
+
+                {recusas(detalhe).length ? (
+                  <div>
+                    <p className="mb-2 font-display text-sm font-semibold text-text">
+                      Não quiseram pegar
+                    </p>
+                    <p className="rounded-card bg-warning-soft p-4 text-warning-fg">
+                      {recusas(detalhe).join(", ")}
+                    </p>
+                  </div>
+                ) : null}
+
                 {detalhe.entrega ? (
                   <div>
                     <p className="mb-2 font-display text-sm font-semibold text-text">
@@ -215,16 +230,29 @@ export function DemandasGestor() {
                   </div>
                 ) : (
                   <p className="text-text-dim">
-                    Ainda não houve entrega. O colaborador verá esta demanda ao entrar.
+                    Ainda não houve entrega. Quem estiver em treinamento pode pegar esta
+                    demanda na vitrine.
                   </p>
                 )}
+
                 {detalhe.nota ? (
                   <div>
                     <p className="mb-2 font-display text-sm font-semibold text-text">
-                      Nota da revisão
+                      Ajustes pedidos
                     </p>
                     <p className="rounded-card border border-error/30 bg-error-soft p-4 text-error-fg">
                       {detalhe.nota}
+                    </p>
+                  </div>
+                ) : null}
+
+                {detalhe.julgamento ? (
+                  <div>
+                    <p className="mb-2 font-display text-sm font-semibold text-text">
+                      Julgamento do gestor
+                    </p>
+                    <p className="rounded-card border border-success/30 bg-success-soft p-4 text-success-fg">
+                      {detalhe.julgamento}
                     </p>
                   </div>
                 ) : null}
@@ -244,13 +272,20 @@ export function DemandasGestor() {
                   </button>
                   <button
                     type="button"
-                    onClick={() => {
-                      avaliarDemanda(detalhe.id, true);
-                      setDetalhe(null);
-                    }}
+                    onClick={() => abrirJulgamento(detalhe, true)}
                     className="min-h-11 flex-1 rounded-pill bg-primary px-4 text-sm font-semibold text-primary-fg"
                   >
-                    Aprovar
+                    Aprovar e julgar
+                  </button>
+                </div>
+              ) : detalhe.status === "Aprovada" ? (
+                <div className="border-t border-divider p-6">
+                  <button
+                    type="button"
+                    onClick={() => abrirJulgamento(detalhe, false)}
+                    className="inline-flex min-h-11 w-full items-center justify-center rounded-pill bg-primary-soft px-4 text-sm font-semibold text-primary-on-soft"
+                  >
+                    {detalhe.julgamento ? "Editar julgamento" : "Registrar julgamento"}
                   </button>
                 </div>
               ) : null}
@@ -259,7 +294,10 @@ export function DemandasGestor() {
         </SheetContent>
       </Sheet>
 
-      <Sheet open={revisao !== null} onOpenChange={(aberto) => !aberto && setRevisao(null)}>
+      <Sheet
+        open={revisao !== null}
+        onOpenChange={(aberto) => !aberto && setRevisao(null)}
+      >
         <SheetContent
           side="right"
           className="w-full max-w-[440px] rounded-l-[24px] border-border bg-surface p-0"
@@ -276,7 +314,7 @@ export function DemandasGestor() {
             <div className="flex-1 overflow-y-auto p-6">
               <label className="grid gap-2 text-sm">
                 <span className="font-medium text-text">
-                  Nota para o colaborador (opcional)
+                  Ajustes para o colaborador (opcional)
                 </span>
                 <textarea
                   className={area}
@@ -300,6 +338,58 @@ export function DemandasGestor() {
                 className="min-h-11 flex-1 rounded-pill bg-primary px-4 text-sm font-semibold text-primary-fg"
               >
                 Pedir revisão
+              </button>
+            </div>
+          </form>
+        </SheetContent>
+      </Sheet>
+
+      <Sheet
+        open={julgamento !== null}
+        onOpenChange={(aberto) => !aberto && setJulgamento(null)}
+      >
+        <SheetContent
+          side="right"
+          className="w-full max-w-[440px] rounded-l-[24px] border-border bg-surface p-0"
+        >
+          <form onSubmit={salvarJulgamento} className="flex h-full flex-col">
+            <div className="border-b border-divider p-6">
+              <SheetTitle className="font-display text-lg font-semibold text-text">
+                {julgamento?.aprovar ? "Aprovar e julgar" : "Julgamento do gestor"}
+              </SheetTitle>
+              {julgamento ? (
+                <p className="mt-2 text-sm text-text-dim">{julgamento.demanda.titulo}</p>
+              ) : null}
+            </div>
+            <div className="flex-1 overflow-y-auto p-6">
+              <label className="grid gap-2 text-sm">
+                <span className="font-medium text-text">Como foi o desempenho?</span>
+                <textarea
+                  required
+                  className={area}
+                  rows={7}
+                  value={textoJulgamento}
+                  onChange={(e) => setTextoJulgamento(e.target.value)}
+                  placeholder="Escreva o que você observou: pontos fortes, o que melhorar e o que esperar da próxima entrega."
+                />
+              </label>
+              <p className="mt-2 text-xs text-text-dim">
+                Este texto é escrito só pelo gestor. Não há nota ou cálculo automático.
+              </p>
+            </div>
+            <div className="flex gap-3 border-t border-divider p-6">
+              <button
+                type="button"
+                onClick={() => setJulgamento(null)}
+                className="min-h-11 flex-1 rounded-pill border border-border text-sm font-semibold text-text"
+              >
+                Cancelar
+              </button>
+              <button
+                type="submit"
+                className="min-h-11 flex-1 rounded-pill bg-primary px-4 text-sm font-semibold text-primary-fg"
+              >
+                {julgamento?.aprovar ? "Aprovar" : "Salvar"}
               </button>
             </div>
           </form>

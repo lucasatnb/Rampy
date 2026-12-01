@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { ArrowRightLeft, GripVertical } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { formatarPrazo, type Demanda, type StatusDemanda } from "@/dados/demandas";
@@ -10,16 +10,28 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-const colunas: { status: StatusDemanda; cor: string }[] = [
-  { status: "Pendente", cor: "bg-warning" },
-  { status: "Entregue", cor: "bg-primary" },
-  { status: "Em revisão", cor: "bg-error" },
-  { status: "Aprovada", cor: "bg-success" },
+const cores: Record<StatusDemanda, string> = {
+  Disponível: "bg-primary",
+  Pendente: "bg-warning",
+  Entregue: "bg-primary",
+  "Em revisão": "bg-error",
+  Aprovada: "bg-success",
+};
+
+const todas: StatusDemanda[] = [
+  "Disponível",
+  "Pendente",
+  "Entregue",
+  "Em revisão",
+  "Aprovada",
 ];
 
 export function QuadroDemandas({
   demandas,
   mostrarColaborador = false,
+  mostrarRecusas = false,
+  statuses = todas,
+  acoes,
   destinos,
   rotuloDestino,
   onMover,
@@ -27,6 +39,9 @@ export function QuadroDemandas({
 }: {
   demandas: Demanda[];
   mostrarColaborador?: boolean;
+  mostrarRecusas?: boolean;
+  statuses?: StatusDemanda[];
+  acoes?: (demanda: Demanda) => ReactNode;
   destinos: (demanda: Demanda) => StatusDemanda[];
   rotuloDestino?: (destino: StatusDemanda, demanda: Demanda) => string;
   onMover: (demanda: Demanda, destino: StatusDemanda) => void;
@@ -45,8 +60,13 @@ export function QuadroDemandas({
   }
 
   return (
-    <div className="flex snap-x gap-4 overflow-x-auto pb-2 lg:grid lg:grid-cols-4 lg:overflow-visible lg:pb-0">
-      {colunas.map(({ status, cor }) => {
+    <div
+      className={cn(
+        "flex snap-x gap-4 overflow-x-auto pb-2 lg:grid lg:overflow-visible lg:pb-0",
+        statuses.length === 5 ? "lg:grid-cols-5" : "lg:grid-cols-4",
+      )}
+    >
+      {statuses.map((status) => {
         const cards = demandas.filter((demanda) => demanda.status === status);
 
         return (
@@ -73,7 +93,7 @@ export function QuadroDemandas({
           >
             <header className="mb-3 flex items-center justify-between gap-2 px-1">
               <span className="flex items-center gap-2 text-sm font-semibold text-text">
-                <span className={cn("size-2.5 rounded-full", cor)} aria-hidden="true" />
+                <span className={cn("size-2.5 rounded-full", cores[status])} aria-hidden="true" />
                 {status}
               </span>
               <span className="rounded-pill bg-surface px-2 py-0.5 text-xs font-semibold tabular-nums text-text-dim">
@@ -133,9 +153,22 @@ export function QuadroDemandas({
                         </p>
                       ) : null}
 
+                      {mostrarRecusas && demanda.recusas?.length ? (
+                        <p className="mt-2 rounded-md bg-warning-soft px-2 py-1 text-xs text-warning-fg">
+                          Não quiseram: {demanda.recusas.join(", ")}
+                        </p>
+                      ) : null}
+
                       {demanda.nota ? (
                         <p className="mt-2 rounded-md bg-error-soft px-2 py-1 text-xs text-error-fg">
                           <strong className="font-semibold">Ajustes:</strong> {demanda.nota}
+                        </p>
+                      ) : null}
+
+                      {demanda.julgamento ? (
+                        <p className="mt-2 line-clamp-2 rounded-md bg-success-soft px-2 py-1 text-xs text-success-fg">
+                          <strong className="font-semibold">Julgamento:</strong>{" "}
+                          {demanda.julgamento}
                         </p>
                       ) : null}
 
@@ -177,6 +210,12 @@ export function QuadroDemandas({
                           ) : null}
                         </div>
                       </div>
+
+                      {acoes ? (
+                        <div className="mt-2 flex flex-wrap gap-2 border-t border-divider pt-2">
+                          {acoes(demanda)}
+                        </div>
+                      ) : null}
                     </article>
                   );
                 })

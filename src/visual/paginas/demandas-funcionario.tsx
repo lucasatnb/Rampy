@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 import {
   CheckCircle2,
   ClipboardList,
@@ -9,6 +9,8 @@ import { area } from "@/components/campo";
 import {
   entregarDemanda,
   formatarPrazo,
+  pegarDemanda,
+  recusarDemanda,
   useDemandas,
   type Demanda,
   type StatusDemanda,
@@ -23,7 +25,18 @@ const COLABORADOR = "Lucas Oliveira";
 
 export function DemandasFuncionario() {
   const demandas = useDemandas();
+  const recusadas = demandas.filter(
+    (d) => d.status === "Disponível" && (d.recusas ?? []).includes(COLABORADOR),
+  );
+  const disponiveis = demandas.filter(
+    (d) =>
+      d.status === "Disponível" && !(d.recusas ?? []).includes(COLABORADOR),
+  );
   const minhas = demandas.filter((d) => d.destinatario === COLABORADOR);
+  const visiveis = [...disponiveis, ...minhas].filter(
+    (d, indice, lista) => lista.findIndex((item) => item.id === d.id) === indice,
+  );
+
   const [entrega, setEntrega] = useState<Demanda | null>(null);
   const [detalhe, setDetalhe] = useState<Demanda | null>(null);
   const [texto, setTexto] = useState("");
@@ -46,37 +59,107 @@ export function DemandasFuncionario() {
   }
 
   function destinos(demanda: Demanda): StatusDemanda[] {
-    return demanda.status === "Pendente" || demanda.status === "Em revisão"
-      ? ["Entregue"]
-      : [];
+    if (demanda.status === "Disponível") return ["Pendente"];
+    if (demanda.status === "Pendente" || demanda.status === "Em revisão") {
+      return ["Entregue"];
+    }
+    return [];
   }
 
   function mover(demanda: Demanda, destino: StatusDemanda) {
+    if (destino === "Pendente") {
+      pegarDemanda(demanda.id, COLABORADOR);
+      setDetalhe(null);
+      return;
+    }
     if (destino === "Entregue") abrirEntrega(demanda);
+  }
+
+  function acoes(demanda: Demanda): ReactNode {
+    if (demanda.status !== "Disponível") return null;
+    return (
+      <>
+        <button
+          type="button"
+          onClick={() => mover(demanda, "Pendente")}
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-pill bg-primary-soft px-3 text-xs font-semibold text-primary-on-soft"
+        >
+          <CheckCircle2 size={14} aria-hidden="true" /> Pegar
+        </button>
+        <button
+          type="button"
+          onClick={() => recusarDemanda(demanda.id, COLABORADOR)}
+          className="inline-flex min-h-11 items-center rounded-pill px-3 text-xs font-semibold text-text-dim hover:bg-surface"
+        >
+          Não quero
+        </button>
+      </>
+    );
   }
 
   return (
     <PaginaInterna
       perfil="funcionario"
       titulo="Minhas Demandas"
-      subtitulo="Arraste um cartão para a coluna Entregue quando terminar a tarefa."
+      subtitulo="Escolha uma demanda disponível, aceite o desafio e envie sua entrega."
     >
       <LinhaKpis
         itens={[
-          { rotulo: "Pendentes", valor: String(contagem("Pendente")), icone: ClipboardList },
+          {
+            rotulo: "Disponíveis para você",
+            valor: String(disponiveis.length),
+            icone: ClipboardList,
+          },
+          {
+            rotulo: "Em andamento",
+            valor: String(contagem("Pendente") + contagem("Entregue")),
+            icone: Send,
+          },
           { rotulo: "Em revisão", valor: String(contagem("Em revisão")), icone: RotateCcw },
-          { rotulo: "Entregues", valor: String(contagem("Entregue")), icone: Send },
           { rotulo: "Aprovadas", valor: String(contagem("Aprovada")), icone: CheckCircle2 },
         ]}
       />
 
       <QuadroDemandas
-        demandas={minhas}
+        demandas={visiveis}
         destinos={destinos}
-        rotuloDestino={() => "Enviar entrega"}
+        rotuloDestino={(destino) =>
+          destino === "Pendente" ? "Pegar demanda" : "Enviar entrega"
+        }
+        acoes={acoes}
         onMover={mover}
         onAbrir={setDetalhe}
       />
+
+      {recusadas.length ? (
+        <details className="mt-4 rounded-card border border-border bg-surface-raised p-4">
+          <summary className="cursor-pointer text-sm font-semibold text-text">
+            Demandas que você não quis pegar ({recusadas.length})
+          </summary>
+          <ul className="mt-4 grid gap-3">
+            {recusadas.map((demanda) => (
+              <li
+                key={demanda.id}
+                className="flex flex-wrap items-center justify-between gap-2 rounded-card border border-border bg-surface p-3"
+              >
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-text">{demanda.titulo}</p>
+                  <p className="text-xs text-text-dim">
+                    Prazo: {formatarPrazo(demanda.prazo)}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => mover(demanda, "Pendente")}
+                  className="inline-flex min-h-11 items-center rounded-pill bg-primary-soft px-4 text-xs font-semibold text-primary-on-soft"
+                >
+                  Pegar mesmo assim
+                </button>
+              </li>
+            ))}
+          </ul>
+        </details>
+      ) : null}
 
       <Sheet open={detalhe !== null} onOpenChange={(aberto) => !aberto && setDetalhe(null)}>
         <SheetContent
@@ -101,8 +184,17 @@ export function DemandasFuncionario() {
 
                 {detalhe.nota ? (
                   <div className="rounded-card border border-error/30 bg-error-soft p-4 text-error-fg">
-                    <strong className="mb-1 block font-semibold">Nota do gestor</strong>
+                    <strong className="mb-1 block font-semibold">Ajustes do gestor</strong>
                     {detalhe.nota}
+                  </div>
+                ) : null}
+
+                {detalhe.julgamento ? (
+                  <div className="rounded-card border border-success/30 bg-success-soft p-4 text-success-fg">
+                    <strong className="mb-1 block font-semibold">
+                      Julgamento do gestor
+                    </strong>
+                    {detalhe.julgamento}
                   </div>
                 ) : null}
 
@@ -115,22 +207,40 @@ export function DemandasFuncionario() {
                       {detalhe.entrega}
                     </p>
                   </div>
-                ) : (
-                  <p className="text-text-dim">
-                    Você ainda não enviou esta entrega.
-                  </p>
-                )}
+                ) : detalhe.status !== "Disponível" ? (
+                  <p className="text-text-dim">Você ainda não enviou esta entrega.</p>
+                ) : null}
               </div>
-              {destinos(detalhe).length > 0 ? (
+              {destinos(detalhe).length ? (
                 <div className="border-t border-divider p-6">
                   <button
                     type="button"
-                    onClick={() => abrirEntrega(detalhe)}
+                    onClick={() => mover(detalhe, destinos(detalhe)[0])}
                     className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-pill bg-primary px-6 text-sm font-semibold text-primary-fg"
                   >
-                    <Send size={17} aria-hidden="true" />
-                    {detalhe.status === "Em revisão" ? "Reenviar entrega" : "Enviar entrega"}
+                    {detalhe.status === "Disponível" ? (
+                      <>
+                        <CheckCircle2 size={17} aria-hidden="true" /> Pegar demanda
+                      </>
+                    ) : (
+                      <>
+                        <Send size={17} aria-hidden="true" />
+                        {detalhe.status === "Em revisão" ? "Reenviar entrega" : "Enviar entrega"}
+                      </>
+                    )}
                   </button>
+                  {detalhe.status === "Disponível" ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        recusarDemanda(detalhe.id, COLABORADOR);
+                        setDetalhe(null);
+                      }}
+                      className="mt-3 min-h-11 w-full rounded-pill border border-border text-sm font-semibold text-text-dim"
+                    >
+                      Não quero pegar
+                    </button>
+                  ) : null}
                 </div>
               ) : null}
             </div>
