@@ -6,6 +6,7 @@ import {
   ClipboardList,
   HelpCircle,
   House,
+  KeyRound,
   Layers,
   Library,
   Settings,
@@ -27,6 +28,7 @@ export const navegacao: Record<Perfil, ItemNav[]> = {
     { rotulo: "Relatórios", to: "/gestor/relatorios", icone: BarChart3 },
     { rotulo: "Conteúdo", to: "/gestor/conteudo", icone: Library },
     { rotulo: "Empresa", to: "/gestor/empresa", icone: Building2 },
+    { rotulo: "Chaves de API", to: "/gestor/chaves", icone: KeyRound },
   ],
   funcionario: [
     { rotulo: "Início", to: "/funcionario", icone: House },
@@ -51,6 +53,7 @@ export const rotulosSecao: Record<string, string> = {
   relatorios: "Relatórios",
   conteudo: "Conteúdo",
   empresa: "Empresa",
+  chaves: "Chaves de API",
   biblioteca: "Biblioteca",
   perfil: "Meu Perfil",
   ajuda: "Ajuda e Suporte",

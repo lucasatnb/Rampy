@@ -1,9 +1,8 @@
 import { useState } from "react";
-import { Accessibility, Building2, Camera, Check, Languages, Lock, Bell, UserRound, Palette, KeyRound } from "lucide-react";
+import { Accessibility, Building2, Camera, Check, Languages, Lock, Bell, UserRound, Palette } from "lucide-react";
 import { useSearchParams } from "react-router-dom";
 import { campo } from "@/components/campo";
 import { Cartao } from "@/components/componentes/cartao";
-import { ChavesIA } from "@/components/componentes/chaves-ia";
 import { EstadoVazio } from "@/components/componentes/estado-vazio";
 import { IdentidadeEmpresa } from "@/components/componentes/identidade-empresa";
 import { PainelAcessibilidade } from "@/components/componentes/painel-acessibilidade";
@@ -24,13 +23,12 @@ const secaoAcessibilidade = {
   rotulo: "Acessibilidade",
   icone: Accessibility,
 };
-const secaoChavesIA = { id: "chaves-ia", rotulo: "Chaves de IA", icone: KeyRound };
 const secaoEmpresa = { id: "personalizacao", rotulo: "Personalização", icone: Building2 };
 
 export function Configuracoes({ perfil }: { perfil: Perfil }) {
   const secoes =
     perfil === "gestor"
-      ? [...secoesBase, secaoAcessibilidade, secaoEmpresa, secaoChavesIA]
+      ? [...secoesBase, secaoAcessibilidade, secaoEmpresa]
       : [...secoesBase, secaoAcessibilidade];
   const [parametros] = useSearchParams();
   const pedida = parametros.get("secao");
@@ -119,8 +117,6 @@ export function Configuracoes({ perfil }: { perfil: Perfil }) {
           </Cartao>
         ) : secao === "personalizacao" && perfil === "gestor" ? (
           <IdentidadeEmpresa />
-        ) : secao === "chaves-ia" && perfil === "gestor" ? (
-          <ChavesIA />
         ) : (
           <EstadoVazio
             titulo={`${secoes.find((s) => s.id === secao)?.rotulo ?? "Seção"}`}

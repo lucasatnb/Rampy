@@ -41,7 +41,7 @@ export function ChavesIA() {
   const disponiveis = modelosDisponiveis(padrao, chaves);
 
   return (
-    <Cartao titulo="Chaves de IA" icone={KeyRound}>
+    <Cartao titulo="Suas chaves" icone={KeyRound}>
       <p className="text-sm text-text-dim">
         Conecte as contas de IA que a Rampy pode usar nos recursos de IA. As chaves ficam
         guardadas apenas neste navegador. A chave da Groq serve só para transcrever as

@@ -3,6 +3,7 @@ import { Ajuda } from "@/components/paginas/ajuda";
 import { AvaliacoesFuncionario } from "@/components/paginas/avaliacoes-funcionario";
 import { AvaliacoesGestor } from "@/components/paginas/avaliacoes-gestor";
 import { Biblioteca } from "@/components/paginas/biblioteca";
+import { ChavesApi } from "@/components/paginas/chaves-api";
 import { ColaboradoresGestor } from "@/components/paginas/colaboradores-gestor";
 import { ConteudoGestor } from "@/components/paginas/conteudo-gestor";
 import { Configuracoes } from "@/components/paginas/configuracoes";
@@ -32,6 +33,7 @@ export function App() {
         <Route path="/gestor/relatorios" element={<RelatoriosGestor />} />
         <Route path="/gestor/conteudo" element={<ConteudoGestor />} />
         <Route path="/gestor/empresa" element={<EmpresaGestor />} />
+        <Route path="/gestor/chaves" element={<ChavesApi />} />
         <Route path="/gestor/ajuda" element={<Ajuda perfil="gestor" />} />
         <Route path="/gestor/configuracoes" element={<Configuracoes perfil="gestor" />} />
 
