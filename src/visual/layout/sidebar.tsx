@@ -5,7 +5,7 @@ import {
   temPersonalizacao,
   useIdentidade,
 } from "@/dados/empresa";
-import { empresa } from "@/dados/gestor-internas";
+import { useEmpresaInfo } from "@/dados/empresa-info";
 import { cn } from "@/lib/utils";
 import { itensInferiores, navegacao, type Perfil } from "./navegacao";
 import { TrocaPerfil } from "./troca-perfil";
@@ -33,6 +33,7 @@ export function Sidebar({
   const itens = navegacao[perfil];
   const base = `/${perfil}`;
   const identidade = useIdentidade();
+  const info = useEmpresaInfo();
   const personalizada = perfil === "funcionario" && temPersonalizacao(identidade);
 
   return (
@@ -46,12 +47,12 @@ export function Sidebar({
             <span className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-icon border border-divider bg-surface">
               <img
                 src={identidade.logo}
-                alt={`Logo de ${empresa.nome}`}
+                alt={`Logo de ${info.nome}`}
                 className="size-full object-contain p-1"
               />
             </span>
             <span className="line-clamp-2 min-w-0 font-display text-[13px] leading-tight font-bold text-text">
-              {empresa.nome}
+              {info.nome}
             </span>
           </div>
         ) : (

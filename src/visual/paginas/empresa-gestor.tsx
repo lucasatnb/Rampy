@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Building2, Palette, Pencil } from "lucide-react";
-import { empresa } from "@/dados/gestor-internas";
 import { temPersonalizacao, useIdentidade } from "@/dados/empresa";
+import { useEmpresaInfo } from "@/dados/empresa-info";
 import { Cartao } from "@/components/componentes/cartao";
+import { EditarEmpresaSheet } from "@/components/componentes/editar-empresa";
 import { EstadoVazio } from "@/components/componentes/estado-vazio";
 import { Filtros } from "@/components/componentes/filtros";
 import { PaginaInterna } from "@/components/componentes/pagina-interna";
@@ -18,6 +19,9 @@ const abas = [
 
 export function EmpresaGestor() {
   const [aba, setAba] = useState("geral");
+  const [editando, setEditando] = useState(false);
+  const [aviso, setAviso] = useState("");
+  const info = useEmpresaInfo();
   const identidade = useIdentidade();
   const personalizada = temPersonalizacao(identidade);
 
@@ -28,6 +32,15 @@ export function EmpresaGestor() {
       subtitulo="Gerencie as informações, equipes e regras da sua organização."
     >
       <Filtros opcoes={abas} valor={aba} onChange={setAba} className="mb-4" />
+
+      {aviso ? (
+        <p
+          role="status"
+          className="mb-4 rounded-md bg-success-soft px-3 py-2 text-sm font-medium text-success-fg"
+        >
+          {aviso}
+        </p>
+      ) : null}
 
       {aba !== "geral" ? (
         <EstadoVazio
@@ -40,7 +53,14 @@ export function EmpresaGestor() {
             titulo="Informações da empresa"
             icone={Building2}
             acao={
-              <button type="button" className="inline-flex min-h-11 items-center gap-2 rounded-pill bg-primary px-5 text-sm font-semibold text-primary-fg">
+              <button
+                type="button"
+                onClick={() => {
+                  setAviso("");
+                  setEditando(true);
+                }}
+                className="inline-flex min-h-11 items-center gap-2 rounded-pill bg-primary px-5 text-sm font-semibold text-primary-fg"
+              >
                 <Pencil size={16} aria-hidden="true" /> Editar
               </button>
             }
@@ -48,15 +68,17 @@ export function EmpresaGestor() {
             <dl className="grid gap-4 text-sm">
               <div>
                 <dt className="text-xs text-text-dim">Nome da empresa</dt>
-                <dd className="font-medium text-text">{empresa.nome}</dd>
+                <dd className="font-medium text-text">{info.nome}</dd>
               </div>
               <div>
                 <dt className="text-xs text-text-dim">CNPJ</dt>
-                <dd className="font-medium text-text">{empresa.cnpj}</dd>
+                <dd className="font-medium text-text">
+                  {info.cnpj || "Não informado"}
+                </dd>
               </div>
               <div>
                 <dt className="text-xs text-text-dim">E-mail de contato</dt>
-                <dd className="font-medium text-text">{empresa.email}</dd>
+                <dd className="font-medium text-text">{info.email}</dd>
               </div>
             </dl>
           </Cartao>
@@ -81,7 +103,7 @@ export function EmpresaGestor() {
                 {identidade.logo ? (
                   <img
                     src={identidade.logo}
-                    alt={`Logo de ${empresa.nome}`}
+                    alt={`Logo de ${info.nome}`}
                     className="size-full object-contain p-1.5"
                   />
                 ) : (
@@ -120,6 +142,15 @@ export function EmpresaGestor() {
           </Cartao>
         </div>
       )}
+
+      <EditarEmpresaSheet
+        aberto={editando}
+        onOpenChange={setEditando}
+        aoSalvar={() => {
+          setEditando(false);
+          setAviso("Informações da empresa atualizadas.");
+        }}
+      />
     </PaginaInterna>
   );
 }

@@ -12,7 +12,7 @@ import {
   temPersonalizacao,
   useIdentidade,
 } from "@/dados/empresa";
-import { empresa } from "@/dados/gestor-internas";
+import { useEmpresaInfo } from "@/dados/empresa-info";
 import { cn } from "@/lib/utils";
 
 function Aviso({ children }: { children: string }) {
@@ -28,6 +28,7 @@ function Aviso({ children }: { children: string }) {
 
 export function IdentidadeEmpresa() {
   const salva = useIdentidade();
+  const info = useEmpresaInfo();
   const [logo, setLogo] = useState(salva.logo);
   const [principal, setPrincipal] = useState(salva.corPrincipal);
   const [secundaria, setSecundaria] = useState(salva.corSecundaria);
@@ -118,7 +119,7 @@ export function IdentidadeEmpresa() {
                   {logo ? (
                     <img
                       src={logo}
-                      alt={`Prévia da logo de ${empresa.nome}`}
+                      alt={`Prévia da logo de ${info.nome}`}
                       className="size-full object-contain p-1.5"
                     />
                   ) : (
@@ -278,7 +279,7 @@ export function IdentidadeEmpresa() {
                     </span>
                   )}
                   <span className="min-w-0 truncate font-display text-sm font-bold text-text">
-                    {empresa.nome}
+                    {info.nome}
                   </span>
                 </div>
                 <div
