@@ -125,3 +125,49 @@ export function gerarMaterialDaAula({
   ].join("\n");
   return gerarTexto({ sistema, prompt });
 }
+
+/**
+ * Material montado a partir da fala do gestor em uma gravação.
+ * Regra central: fidelidade. A transcrição é a única fonte; nada é inventado.
+ */
+export function gerarMaterialDaGravacao({
+  trilha,
+  aula,
+  transcricao,
+  duracao,
+}: {
+  trilha: string;
+  aula: string;
+  transcricao: string;
+  duracao: string;
+}) {
+  const sistema = [
+    "Você organiza a explicação de um gestor em material de treinamento.",
+    "Sua prioridade é fidelidade: o material precisa dizer o que foi dito, com as mesmas palavras e os mesmos termos da empresa.",
+    "Você nunca completa lacunas com conhecimento geral, nunca inventa etapas, sistemas, prazos ou números.",
+    "Escreve em português do Brasil, sem emojis.",
+  ].join(" ");
+  const prompt = [
+    `Trilha: ${trilha}`,
+    `Aula: ${aula}`,
+    `Duração da explicação: ${duracao}`,
+    "",
+    "Transcrição da fala do gestor (fonte única, não contradiga):",
+    '"""',
+    transcricao.trim(),
+    '"""',
+    "",
+    "Monte um material em Markdown para o funcionário estudar sozinho.",
+    "Regras obrigatórias:",
+    "- Use apenas o que está na transcrição. Se faltar informação, escreva “Confirmar com o gestor” em vez de inventar.",
+    "- Preserve nomes de sistemas, telas, setores, siglas, apelidos internos e números exatamente como foram falados.",
+    "- Não corrija nem “melhore” o processo descrito.",
+    "- Em cada passo importante, cite entre aspas um trecho curto da fala original.",
+    "- Comece com um parágrafo curto dizendo o que a explicação cobre.",
+    "- Depois use “## Passo a passo” com passos numerados; quando a fala indicar tempo, marque [mm:ss].",
+    "- Inclua “## Pontos de atenção” só com cuidados que foram ditos na gravação.",
+    "- Inclua “## Como saber que deu certo” só se a fala trouxer essa informação.",
+    "- Entre 250 e 600 palavras, sem tabelas, imagens ou links.",
+  ].join("\n");
+  return gerarTexto({ sistema, prompt });
+}

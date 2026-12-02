@@ -9,6 +9,7 @@ import {
   Eye,
   FileText,
   Loader2,
+  Mic,
   Play,
   Plus,
   Sparkles,
@@ -18,12 +19,15 @@ import {
 import { area, campo } from "@/components/campo";
 import { Cartao } from "@/components/componentes/cartao";
 import { EstadoVazio } from "@/components/componentes/estado-vazio";
+import { GravarExplicacao } from "@/components/componentes/gravar-explicacao";
 import { MaterialRico } from "@/components/componentes/material-rico";
 import { PaginaInterna } from "@/components/componentes/pagina-interna";
 import { PreviaAula } from "@/components/componentes/previa-aula";
+import { QuadrosAula } from "@/components/componentes/quadros-aula";
 import { VideoAulaPlayer } from "@/components/componentes/video-aula";
 import { formatarAtualizacao, modelosIA, useChavesIA } from "@/dados/chaves-ia";
-import { gerarMaterialDaAula } from "@/dados/ia";
+import { gerarMaterialDaAula, gerarMaterialDaGravacao } from "@/dados/ia";
+import { formatarTempo } from "@/dados/transcricao";
 import {
   adicionarAula,
   aulaValida,
@@ -531,6 +535,7 @@ function BlocoMaterial({
 }) {
   const [gerando, setGerando] = useState(false);
   const [erro, setErro] = useState("");
+  const [gravacaoAberta, setGravacaoAberta] = useState(false);
   const atual: MaterialAula = material ?? {
     conteudo: "",
     briefing: "",
@@ -546,11 +551,18 @@ function BlocoMaterial({
     setGerando(true);
     setErro("");
     try {
-      const resposta = await gerarMaterialDaAula({
-        trilha: trilha.nome,
-        aula: aula.titulo,
-        briefing: atual.briefing,
-      });
+      const resposta = atual.transcricao?.trim()
+        ? await gerarMaterialDaGravacao({
+            trilha: trilha.nome,
+            aula: aula.titulo,
+            transcricao: atual.transcricao,
+            duracao: formatarTempo(atual.duracaoSegundos ?? 0),
+          })
+        : await gerarMaterialDaAula({
+            trilha: trilha.nome,
+            aula: aula.titulo,
+            briefing: atual.briefing,
+          });
       onChange({
         ...atual,
         conteudo: resposta.texto,
@@ -607,13 +619,19 @@ function BlocoMaterial({
                 ? "Gerar de novo"
                 : `Gerar com ${modelo?.nome ?? "IA"}`}
           </button>
+          <button
+            type="button"
+            onClick={() => setGravacaoAberta(true)}
+            className="inline-flex min-h-11 items-center gap-2 rounded-pill border border-border px-4 text-sm font-semibold text-text hover:bg-surface"
+          >
+            <Mic size={16} aria-hidden="true" />
+            Gravar explicação
+          </button>
         </div>
 
         <p className="text-xs text-text-dim">
-          {modelo
-            ? `Modelo em Configurações: ${modelo.nome}.`
-            : "Escolha um modelo em Configurações para gerar o material."}{" "}
-          {preenchido ? "Gerar de novo substitui o texto atual." : null}
+          Gravando a explicação, a Rampy transcreve a sua fala e captura quadros da
+          tela para montar o material. O texto continua seu: revise antes de publicar.
         </p>
 
         {erro ? (
@@ -654,6 +672,14 @@ function BlocoMaterial({
           </p>
         ) : null}
 
+        {atual.transcricao?.trim() ? (
+          <p className="text-xs text-text-dim">
+            Material montado a partir de uma gravação de{" "}
+            {formatarTempo(atual.duracaoSegundos ?? 0)}. A transcrição fica guardada
+            abaixo do texto.
+          </p>
+        ) : null}
+
         {preenchido ? (
           <details className="rounded-card border border-border bg-surface-raised p-3">
             <summary className="cursor-pointer text-sm font-semibold text-text">
@@ -662,9 +688,30 @@ function BlocoMaterial({
             <div className="mt-4 rounded-card bg-surface p-4">
               <MaterialRico conteudo={atual.conteudo} />
             </div>
+            <div className="mt-4">
+              <QuadrosAula quadros={atual.quadros} />
+            </div>
+            {atual.transcricao?.trim() ? (
+              <details className="mt-4 rounded-card border border-border bg-surface p-3">
+                <summary className="cursor-pointer text-sm font-semibold text-text">
+                  Transcrição da gravação
+                </summary>
+                <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-text-dim">
+                  {atual.transcricao}
+                </p>
+              </details>
+            ) : null}
           </details>
         ) : null}
       </div>
+
+      <GravarExplicacao
+        aberto={gravacaoAberta}
+        onOpenChange={setGravacaoAberta}
+        trilha={trilha}
+        aula={aula}
+        onAplicar={(novo) => onChange(novo)}
+      />
     </Cartao>
   );
 }

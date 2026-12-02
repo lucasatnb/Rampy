@@ -6,11 +6,24 @@ export type VideoAula = {
   duracao: string;
 };
 
+export type QuadroAula = {
+  id: string;
+  tempo: number;
+  legenda: string;
+};
+
 export type MaterialAula = {
   conteudo: string;
   briefing: string;
   modelo?: string;
   geradoEm?: string;
+  /** Fala literal do gestor na gravação que originou o material. */
+  transcricao?: string;
+  /** Como a explicação foi gravada. */
+  origem?: "tela" | "audio";
+  duracaoSegundos?: number;
+  /** Imagens da tela guardadas no IndexedDB, por id. */
+  quadros?: QuadroAula[];
 };
 
 export type CorrecaoTarefa = "humano" | "ia";

@@ -12,7 +12,9 @@ import {
 } from "lucide-react";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { MaterialRico } from "@/components/componentes/material-rico";
+import { QuadrosAula } from "@/components/componentes/quadros-aula";
 import { VideoAulaPlayer } from "@/components/componentes/video-aula";
+import { formatarTempo } from "@/dados/transcricao";
 import { rodarTestesPython, type ResultadoTestes } from "@/visual/executar-pytest";
 import type { AvaliacaoCodigo, Aula, Trilha } from "@/dados/trilhas";
 import { cn } from "@/lib/utils";
@@ -56,6 +58,20 @@ export function PreviaAula({
                 <section className="space-y-3">
                   <TituloBloco icone={FileText} texto="Material de leitura" />
                   <MaterialRico conteudo={aula.material.conteudo} />
+                  <QuadrosAula quadros={aula.material.quadros} />
+                  {aula.material.transcricao?.trim() ? (
+                    <details className="rounded-card border border-border bg-surface-raised p-3">
+                      <summary className="cursor-pointer text-sm font-semibold text-text">
+                        Transcrição da explicação
+                        {aula.material.duracaoSegundos
+                          ? ` · ${formatarTempo(aula.material.duracaoSegundos)}`
+                          : ""}
+                      </summary>
+                      <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-text-dim">
+                        {aula.material.transcricao}
+                      </p>
+                    </details>
+                  ) : null}
                 </section>
               ) : null}
 

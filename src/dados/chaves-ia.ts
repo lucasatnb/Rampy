@@ -1,7 +1,9 @@
 import { useSyncExternalStore } from "react";
 
-export type ProvedorIA = "nvidia" | "google";
-export type PadraoIA = "automatico" | ProvedorIA;
+export type ProvedorTexto = "nvidia" | "google";
+export type ProvedorIA = ProvedorTexto | "groq";
+export type PadraoIA = "automatico" | ProvedorTexto;
+export type UsoProvedor = "texto" | "audio";
 
 export type ModeloIA = {
   id: string;
@@ -40,6 +42,7 @@ type Provedor = {
   exemplo: string;
   formato: RegExp;
   ajuda: string;
+  uso: UsoProvedor;
 };
 
 export const provedoresIA: Provedor[] = [
@@ -52,6 +55,7 @@ export const provedoresIA: Provedor[] = [
     exemplo: "nvapi-xxxxxxxxxxxxxxxxxxxxxxxx",
     formato: /^nvapi-[A-Za-z0-9_-]{20,}$/,
     ajuda: "https://build.nvidia.com/",
+    uso: "texto",
   },
   {
     id: "google",
@@ -62,6 +66,19 @@ export const provedoresIA: Provedor[] = [
     exemplo: "AIzaSyXXXXXXXXXXXXXXXXXXXXXXXX",
     formato: /^AIza[0-9A-Za-z_-]{20,}$/,
     ajuda: "https://aistudio.google.com/app/apikey",
+    uso: "texto",
+  },
+  {
+    id: "groq",
+    nome: "Groq",
+    servico: "Groq · transcrição de áudio",
+    descricao:
+      "Chave gratuita da Groq para transcrever as gravações de aula. Plano grátis: até 2 horas de áudio por hora.",
+    prefixo: "gsk_",
+    exemplo: "gsk_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    formato: /^gsk_[A-Za-z0-9]{20,}$/,
+    ajuda: "https://console.groq.com/keys",
+    uso: "audio",
   },
 ];
 
@@ -210,6 +227,17 @@ export function configuracaoIA() {
   const chave = dados.chaves[modelo.provedor];
   if (!chave) throw new Error("Salve a chave do provedor em Configurações.");
   return { modelo, chave };
+}
+
+/** Chave usada só para transcrever gravações (Groq, plano gratuito). */
+export function chaveDeAudio() {
+  const chave = ler().chaves.groq;
+  if (!chave) {
+    throw new Error(
+      "Salve a chave da Groq em Configurações para transcrever a gravação.",
+    );
+  }
+  return chave;
 }
 
 export function formatarAtualizacao(iso?: string) {

@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import {
   AlertTriangle,
+  AudioLines,
   Check,
   CheckCircle2,
   Cpu,
@@ -43,7 +44,8 @@ export function ChavesIA() {
     <Cartao titulo="Chaves de IA" icone={KeyRound}>
       <p className="text-sm text-text-dim">
         Conecte as contas de IA que a Rampy pode usar nos recursos de IA. As chaves ficam
-        guardadas apenas neste navegador.
+        guardadas apenas neste navegador. A chave da Groq serve só para transcrever as
+        gravações de aula; os modelos de texto continuam sendo NVIDIA ou Google.
       </p>
 
       <div className="mt-5 grid gap-4 xl:grid-cols-2">
@@ -106,7 +108,7 @@ export function ChavesIA() {
               <option key={item.id} value={item.id}>
                 {item.nome}
                 {padrao === "automatico"
-                  ? ` · ${item.provedor === "google" ? "Google" : "NVIDIA"}`
+                  ? ` · ${provedoresIA.find((p) => p.id === item.provedor)?.nome ?? ""}`
                   : ""}
               </option>
             ))}
@@ -143,7 +145,8 @@ function CartaoProvedor({
   const [visivel, setVisivel] = useState(false);
   const [confirmando, setConfirmando] = useState(false);
   const [aviso, setAviso] = useState<"ok" | "formato" | null>(null);
-  const Icone = provedor.id === "nvidia" ? Cpu : Sparkles;
+  const Icone =
+    provedor.uso === "audio" ? AudioLines : provedor.id === "nvidia" ? Cpu : Sparkles;
   const idCampo = `chave-${provedor.id}`;
   const configurada = Boolean(chave);
 
