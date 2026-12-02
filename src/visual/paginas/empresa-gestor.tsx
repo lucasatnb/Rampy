@@ -1,18 +1,17 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { Building2, Palette, Pencil } from "lucide-react";
 import { empresa } from "@/dados/gestor-internas";
 import { temPersonalizacao, useIdentidade } from "@/dados/empresa";
 import { Cartao } from "@/components/componentes/cartao";
 import { EstadoVazio } from "@/components/componentes/estado-vazio";
 import { Filtros } from "@/components/componentes/filtros";
-import { IdentidadeEmpresa } from "@/components/componentes/identidade-empresa";
 import { PaginaInterna } from "@/components/componentes/pagina-interna";
 
 const abas = [
   { id: "geral", rotulo: "Geral" },
   { id: "equipes", rotulo: "Equipes e Cargos" },
   { id: "permissoes", rotulo: "Permissões" },
-  { id: "personalizacao", rotulo: "Personalização" },
   { id: "integracoes", rotulo: "Integrações" },
   { id: "plano", rotulo: "Plano" },
 ];
@@ -30,9 +29,7 @@ export function EmpresaGestor() {
     >
       <Filtros opcoes={abas} valor={aba} onChange={setAba} className="mb-4" />
 
-      {aba === "personalizacao" ? (
-        <IdentidadeEmpresa />
-      ) : aba !== "geral" ? (
+      {aba !== "geral" ? (
         <EstadoVazio
           titulo={`${abas.find((a) => a.id === aba)?.rotulo ?? "Área"} em preparação`}
           descricao="Esta seção ainda não está disponível nesta versão."
@@ -68,13 +65,12 @@ export function EmpresaGestor() {
             titulo="Identidade visual"
             icone={Palette}
             acao={
-              <button
-                type="button"
-                onClick={() => setAba("personalizacao")}
-                className="min-h-11 rounded-pill border border-border px-4 text-sm font-semibold text-text hover:bg-surface-raised"
+              <Link
+                to="/gestor/configuracoes?secao=personalizacao"
+                className="inline-flex min-h-11 items-center rounded-pill border border-border px-4 text-sm font-semibold text-text hover:bg-surface-raised"
               >
                 Personalizar
-              </button>
+              </Link>
             }
           >
             <p className="text-sm leading-relaxed text-text-dim">

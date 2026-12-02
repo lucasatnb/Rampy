@@ -1,9 +1,11 @@
 import { useState } from "react";
-import { Camera, Check, Languages, Lock, Bell, UserRound, Palette, KeyRound } from "lucide-react";
+import { Building2, Camera, Check, Languages, Lock, Bell, UserRound, Palette, KeyRound } from "lucide-react";
+import { useSearchParams } from "react-router-dom";
 import { campo } from "@/components/campo";
 import { Cartao } from "@/components/componentes/cartao";
 import { ChavesIA } from "@/components/componentes/chaves-ia";
 import { EstadoVazio } from "@/components/componentes/estado-vazio";
+import { IdentidadeEmpresa } from "@/components/componentes/identidade-empresa";
 import { PaginaInterna } from "@/components/componentes/pagina-interna";
 import { cn } from "@/lib/utils";
 import type { Perfil } from "@/components/layout/navegacao";
@@ -17,10 +19,18 @@ const secoesBase = [
 ];
 
 const secaoChavesIA = { id: "chaves-ia", rotulo: "Chaves de IA", icone: KeyRound };
+const secaoEmpresa = { id: "personalizacao", rotulo: "Personalização", icone: Building2 };
 
 export function Configuracoes({ perfil }: { perfil: Perfil }) {
-  const secoes = perfil === "gestor" ? [...secoesBase, secaoChavesIA] : secoesBase;
-  const [secao, setSecao] = useState("conta");
+  const secoes =
+    perfil === "gestor"
+      ? [...secoesBase, secaoEmpresa, secaoChavesIA]
+      : secoesBase;
+  const [parametros] = useSearchParams();
+  const pedida = parametros.get("secao");
+  const [secao, setSecao] = useState(() =>
+    secoes.some((item) => item.id === pedida) ? (pedida as string) : "conta",
+  );
   const [nome, setNome] = useState("Lucas Oliveira");
   const [email, setEmail] = useState("lucas.oliveira@empresa.com");
 
@@ -97,6 +107,8 @@ export function Configuracoes({ perfil }: { perfil: Perfil }) {
               </button>
             </form>
           </Cartao>
+        ) : secao === "personalizacao" && perfil === "gestor" ? (
+          <IdentidadeEmpresa />
         ) : secao === "chaves-ia" && perfil === "gestor" ? (
           <ChavesIA />
         ) : (
