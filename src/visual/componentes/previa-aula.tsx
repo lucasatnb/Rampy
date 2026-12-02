@@ -11,6 +11,8 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
+import { useAcessibilidade } from "@/dados/acessibilidade";
+import { LeitorVoz } from "@/components/componentes/leitor-voz";
 import { MaterialRico } from "@/components/componentes/material-rico";
 import { QuadrosAula } from "@/components/componentes/quadros-aula";
 import { VideoAulaPlayer } from "@/components/componentes/video-aula";
@@ -30,6 +32,8 @@ export function PreviaAula({
   aberto: boolean;
   onOpenChange: (aberto: boolean) => void;
 }) {
+  const preferencias = useAcessibilidade();
+
   return (
     <Sheet open={aberto} onOpenChange={onOpenChange}>
       <SheetContent
@@ -60,16 +64,25 @@ export function PreviaAula({
                   <MaterialRico conteudo={aula.material.conteudo} />
                   <QuadrosAula quadros={aula.material.quadros} />
                   {aula.material.transcricao?.trim() ? (
-                    <details className="rounded-card border border-border bg-surface-raised p-3">
+                    <details
+                      open={preferencias.sempreTranscricao}
+                      className="rounded-card border border-border bg-surface-raised p-3"
+                    >
                       <summary className="cursor-pointer text-sm font-semibold text-text">
                         Transcrição da explicação
                         {aula.material.duracaoSegundos
                           ? ` · ${formatarTempo(aula.material.duracaoSegundos)}`
                           : ""}
                       </summary>
-                      <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-text-dim">
-                        {aula.material.transcricao}
-                      </p>
+                      <div className="mt-3 space-y-3">
+                        <LeitorVoz
+                          texto={aula.material.transcricao}
+                          rotulo="Ouvir transcrição"
+                        />
+                        <p className="whitespace-pre-line text-sm leading-relaxed text-text-dim">
+                          {aula.material.transcricao}
+                        </p>
+                      </div>
                     </details>
                   ) : null}
                 </section>

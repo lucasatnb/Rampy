@@ -1,4 +1,4 @@
-import { Bell, ChevronDown, Menu, Search } from "lucide-react";
+import { Accessibility, Bell, ChevronDown, Menu, Search } from "lucide-react";
 import { NavLink } from "react-router-dom";
 import { AlternadorTema } from "@/components/alternador-tema";
 import { temPersonalizacao, useIdentidade } from "@/dados/empresa";
@@ -17,9 +17,11 @@ import { TrocaPerfil } from "./troca-perfil";
 export function Cabecalho({
   perfil,
   aoAbrirMenu,
+  aoAbrirAcessibilidade,
 }: {
   perfil: Perfil;
   aoAbrirMenu: () => void;
+  aoAbrirAcessibilidade: () => void;
 }) {
   const busca =
     perfil === "gestor"
@@ -39,7 +41,7 @@ export function Cabecalho({
         <Menu size={22} aria-hidden="true" />
       </button>
 
-      <label className="relative min-w-0 flex-1 sm:max-w-xl">
+      <label className="relative hidden min-w-0 flex-1 sm:block sm:max-w-xl">
         <span className="sr-only">Buscar</span>
         <Search
           size={18}
@@ -53,8 +55,18 @@ export function Cabecalho({
         />
       </label>
 
-      <div className="ml-auto flex shrink-0 items-center gap-2">
+      <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
         <TrocaPerfil perfil={perfil} className="hidden sm:flex" />
+
+        <button
+          type="button"
+          onClick={aoAbrirAcessibilidade}
+          aria-label="Acessibilidade"
+          aria-haspopup="dialog"
+          className="grid size-11 place-items-center rounded-pill text-text hover:bg-surface-raised"
+        >
+          <Accessibility size={21} aria-hidden="true" />
+        </button>
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -106,6 +118,11 @@ export function Cabecalho({
                 <NavLink to="/funcionario/perfil">Meu Perfil</NavLink>
               </DropdownMenuItem>
             ) : null}
+            <DropdownMenuItem asChild>
+              <NavLink to={`/${perfil}/configuracoes?secao=acessibilidade`}>
+                Acessibilidade
+              </NavLink>
+            </DropdownMenuItem>
             <DropdownMenuItem asChild>
               <NavLink to={`/${perfil}/configuracoes`}>Configurações</NavLink>
             </DropdownMenuItem>

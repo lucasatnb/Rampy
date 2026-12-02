@@ -267,3 +267,86 @@
   box-shadow: inset 0 0 0 2px
     color-mix(in srgb, var(--empresa-principal) 55%, transparent);
 }
+
+/* Acessibilidade (Configurações → Acessibilidade), para gestor e funcionário. */
+html[data-texto="grande"] {
+  font-size: 112.5%;
+}
+
+html[data-texto="grande"] body {
+  line-height: 1.65;
+}
+
+html[data-contraste="alto"] {
+  --bg: #ffffff;
+  --bg-glow: transparent;
+  --surface: #ffffff;
+  --sidebar: #ffffff;
+  --surface-raised: #f1f6f7;
+  --text: #000000;
+  --text-dim: #1c262b;
+  --text-faint: #33424a;
+  --border: #0b1b21;
+  --divider: #4a5a61;
+  --track: #c9d4d8;
+  --primary: #0b7f86;
+  --primary-soft: #d5f5f7;
+  --primary-fg: #ffffff;
+  --primary-on-soft: #062a2c;
+  --shadow-card: none;
+}
+
+html[data-contraste="alto"].dark {
+  --bg: #0b0c0f;
+  --surface: #16171b;
+  --sidebar: #16171b;
+  --surface-raised: #232429;
+  --text: #ffffff;
+  --text-dim: #f0f2f4;
+  --text-faint: #d6dae0;
+  --border: #ffffff;
+  --divider: #b9bec6;
+  --track: #5a5c63;
+  --primary: #8bf6ff;
+  --primary-soft: #08343c;
+  --primary-fg: #00191c;
+  --primary-on-soft: #ffffff;
+}
+
+html[data-contraste="alto"] .vidro {
+  background: var(--surface);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+html[data-contraste="alto"] .ceu {
+  background: none;
+}
+
+html[data-contraste="alto"] :focus-visible {
+  outline: 3px solid var(--text);
+  outline-offset: 3px;
+}
+
+html[data-contraste="alto"] .empresa-nav-ativo {
+  background: var(--primary-soft);
+  color: var(--primary-on-soft);
+  box-shadow: inset 0 0 0 2px var(--text);
+}
+
+html[data-movimento="reduzido"] {
+  scroll-behavior: auto;
+}
+
+html[data-movimento="reduzido"] *,
+html[data-movimento="reduzido"] *::before,
+html[data-movimento="reduzido"] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+
+html[data-movimento="reduzido"] .ceu {
+  background: none;
+}

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { LeitorVoz } from "@/components/componentes/leitor-voz";
 import { cn } from "@/lib/utils";
 
 function inline(texto: string): ReactNode[] {
@@ -243,6 +244,7 @@ export function MaterialRico({
         className,
       )}
     >
+      <LeitorVoz texto={conteudo} rotulo="Ouvir material" />
       {blocos}
     </div>
   );

@@ -17,6 +17,19 @@
           document
             .querySelector('meta[name="theme-color"]')
             .setAttribute("content", escuro ? "#1B1C21" : "#F7FAFB");
+          var acess = localStorage.getItem("rampy_acessibilidade");
+          if (acess) {
+            var p = JSON.parse(acess) || {};
+            document.documentElement.dataset.contraste = p.altoContraste
+              ? "alto"
+              : "padrao";
+            document.documentElement.dataset.texto = p.textoGrande
+              ? "grande"
+              : "padrao";
+            document.documentElement.dataset.movimento = p.reduzirAnimacoes
+              ? "reduzido"
+              : "padrao";
+          }
         } catch (e) {}
       })();
     </script>

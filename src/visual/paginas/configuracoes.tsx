@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { Building2, Camera, Check, Languages, Lock, Bell, UserRound, Palette, KeyRound } from "lucide-react";
+import { Accessibility, Building2, Camera, Check, Languages, Lock, Bell, UserRound, Palette, KeyRound } from "lucide-react";
 import { useSearchParams } from "react-router-dom";
 import { campo } from "@/components/campo";
 import { Cartao } from "@/components/componentes/cartao";
 import { ChavesIA } from "@/components/componentes/chaves-ia";
 import { EstadoVazio } from "@/components/componentes/estado-vazio";
 import { IdentidadeEmpresa } from "@/components/componentes/identidade-empresa";
+import { PainelAcessibilidade } from "@/components/componentes/painel-acessibilidade";
 import { PaginaInterna } from "@/components/componentes/pagina-interna";
 import { cn } from "@/lib/utils";
 import type { Perfil } from "@/components/layout/navegacao";
@@ -18,14 +19,19 @@ const secoesBase = [
   { id: "seguranca", rotulo: "Segurança", icone: Lock },
 ];
 
+const secaoAcessibilidade = {
+  id: "acessibilidade",
+  rotulo: "Acessibilidade",
+  icone: Accessibility,
+};
 const secaoChavesIA = { id: "chaves-ia", rotulo: "Chaves de IA", icone: KeyRound };
 const secaoEmpresa = { id: "personalizacao", rotulo: "Personalização", icone: Building2 };
 
 export function Configuracoes({ perfil }: { perfil: Perfil }) {
   const secoes =
     perfil === "gestor"
-      ? [...secoesBase, secaoEmpresa, secaoChavesIA]
-      : secoesBase;
+      ? [...secoesBase, secaoAcessibilidade, secaoEmpresa, secaoChavesIA]
+      : [...secoesBase, secaoAcessibilidade];
   const [parametros] = useSearchParams();
   const pedida = parametros.get("secao");
   const [secao, setSecao] = useState(() =>
@@ -106,6 +112,10 @@ export function Configuracoes({ perfil }: { perfil: Perfil }) {
                 <Check size={17} aria-hidden="true" /> Salvar alterações
               </button>
             </form>
+          </Cartao>
+        ) : secao === "acessibilidade" ? (
+          <Cartao titulo="Acessibilidade">
+            <PainelAcessibilidade perfil={perfil} mostrarAtalho={false} />
           </Cartao>
         ) : secao === "personalizacao" && perfil === "gestor" ? (
           <IdentidadeEmpresa />
