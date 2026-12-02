@@ -1,9 +1,10 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import {
   Sheet,
   SheetContent,
   SheetTitle,
 } from "@/components/ui/sheet";
+import { temPersonalizacao, useIdentidade, variaveisDeIdentidade } from "@/dados/empresa";
 import { Cabecalho } from "./cabecalho";
 import type { Perfil } from "./navegacao";
 import { Sidebar } from "./sidebar";
@@ -16,6 +17,28 @@ export function AppShell({
   children: ReactNode;
 }) {
   const [menuAberto, setMenuAberto] = useState(false);
+  const identidade = useIdentidade();
+  const personalizada = perfil === "funcionario" && temPersonalizacao(identidade);
+
+  useEffect(() => {
+    const raiz = document.documentElement;
+    if (perfil !== "funcionario") {
+      raiz.removeAttribute("data-empresa");
+      Object.keys(variaveisDeIdentidade(identidade)).forEach((nome) =>
+        raiz.style.removeProperty(nome),
+      );
+      return;
+    }
+    raiz.setAttribute("data-empresa", personalizada ? "personalizada" : "padrao");
+    const variaveis = variaveisDeIdentidade(identidade);
+    Object.entries(variaveis).forEach(([nome, valor]) =>
+      raiz.style.setProperty(nome, valor),
+    );
+    return () => {
+      raiz.removeAttribute("data-empresa");
+      Object.keys(variaveis).forEach((nome) => raiz.style.removeProperty(nome));
+    };
+  }, [perfil, identidade, personalizada]);
 
   return (
     <div className="min-h-dvh bg-bg">
@@ -26,6 +49,15 @@ export function AppShell({
         </aside>
 
         <div className="min-w-0 flex-1">
+          {personalizada ? (
+            <div
+              aria-hidden="true"
+              className="h-1"
+              style={{
+                background: `linear-gradient(90deg, ${identidade.corPrincipal}, ${identidade.corSecundaria})`,
+              }}
+            />
+          ) : null}
           <header className="vidro sticky top-0 z-20 border-b border-divider">
             <Cabecalho
               perfil={perfil}

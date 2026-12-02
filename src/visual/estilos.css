@@ -241,3 +241,29 @@
 .sombra-card {
   box-shadow: var(--shadow-card);
 }
+
+/* Personalização da empresa: só aparece na área do funcionário. */
+[data-empresa="personalizada"] .ceu {
+  background: radial-gradient(
+    46% 34% at 96% 2%,
+    color-mix(in srgb, var(--empresa-principal) 20%, transparent),
+    transparent 72%
+  );
+}
+
+.empresa-nav-ativo {
+  background: color-mix(in srgb, var(--empresa-principal) 14%, var(--surface));
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--empresa-principal) 32%, transparent);
+}
+
+.empresa-nav-ativo svg {
+  color: color-mix(in srgb, var(--empresa-principal) 70%, var(--text));
+}
+
+[data-empresa="personalizada"] .empresa-avatar {
+  background: color-mix(in srgb, var(--empresa-principal) 20%, var(--surface));
+  color: var(--text);
+  box-shadow: inset 0 0 0 2px
+    color-mix(in srgb, var(--empresa-principal) 55%, transparent);
+}

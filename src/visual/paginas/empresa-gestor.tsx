@@ -1,9 +1,11 @@
 import { useState } from "react";
-import { Building2, Palette, Pencil, Users } from "lucide-react";
+import { Building2, Palette, Pencil } from "lucide-react";
 import { empresa } from "@/dados/gestor-internas";
+import { temPersonalizacao, useIdentidade } from "@/dados/empresa";
 import { Cartao } from "@/components/componentes/cartao";
 import { EstadoVazio } from "@/components/componentes/estado-vazio";
 import { Filtros } from "@/components/componentes/filtros";
+import { IdentidadeEmpresa } from "@/components/componentes/identidade-empresa";
 import { PaginaInterna } from "@/components/componentes/pagina-interna";
 
 const abas = [
@@ -17,6 +19,8 @@ const abas = [
 
 export function EmpresaGestor() {
   const [aba, setAba] = useState("geral");
+  const identidade = useIdentidade();
+  const personalizada = temPersonalizacao(identidade);
 
   return (
     <PaginaInterna
@@ -26,7 +30,9 @@ export function EmpresaGestor() {
     >
       <Filtros opcoes={abas} valor={aba} onChange={setAba} className="mb-4" />
 
-      {aba !== "geral" ? (
+      {aba === "personalizacao" ? (
+        <IdentidadeEmpresa />
+      ) : aba !== "geral" ? (
         <EstadoVazio
           titulo={`${abas.find((a) => a.id === aba)?.rotulo ?? "Área"} em preparação`}
           descricao="Esta seção ainda não está disponível nesta versão."
@@ -58,28 +64,62 @@ export function EmpresaGestor() {
             </dl>
           </Cartao>
 
-          <Cartao titulo="Identidade visual" icone={Palette}>
-            <p className="text-sm text-text-dim">
-              Personaliza a plataforma com a identidade da sua empresa.
+          <Cartao
+            titulo="Identidade visual"
+            icone={Palette}
+            acao={
+              <button
+                type="button"
+                onClick={() => setAba("personalizacao")}
+                className="min-h-11 rounded-pill border border-border px-4 text-sm font-semibold text-text hover:bg-surface-raised"
+              >
+                Personalizar
+              </button>
+            }
+          >
+            <p className="text-sm leading-relaxed text-text-dim">
+              Logo e cores da empresa nos detalhes da área do funcionário.
             </p>
-            <div className="mt-5 grid gap-4 text-sm">
-              <div className="flex items-center justify-between gap-3">
-                <span className="flex items-center gap-2 text-text-dim">
-                  <Users size={16} aria-hidden="true" /> Logo da empresa
-                </span>
-                <span className="flex gap-2">
-                  <button type="button" className="min-h-11 rounded-pill border border-border px-4 text-xs font-semibold text-text">Alterar</button>
-                  <button type="button" className="min-h-11 rounded-pill border border-border px-4 text-xs font-semibold text-text">Remover</button>
-                </span>
+            <div className="mt-5 flex items-center gap-4">
+              <span className="grid size-14 shrink-0 place-items-center overflow-hidden rounded-icon border border-border bg-surface-raised">
+                {identidade.logo ? (
+                  <img
+                    src={identidade.logo}
+                    alt={`Logo de ${empresa.nome}`}
+                    className="size-full object-contain p-1.5"
+                  />
+                ) : (
+                  <Palette size={20} className="text-text-faint" aria-hidden="true" />
+                )}
+              </span>
+              <div className="min-w-0 text-sm">
+                <p className="font-medium text-text">
+                  {personalizada ? "Personalização ativa" : "Visual padrão da Rampy"}
+                </p>
+                <p className="mt-1 text-xs text-text-dim">
+                  {personalizada
+                    ? "Aplicada só na área dos funcionários."
+                    : "Escolha a logo e as duas cores da empresa."}
+                </p>
               </div>
-              <div className="flex justify-between">
-                <span className="text-text-dim">Cor principal</span>
-                <span className="font-mono text-text">{empresa.corPrincipal}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-text-dim">Cor secundária</span>
-                <span className="font-mono text-text">{empresa.corSecundaria}</span>
-              </div>
+            </div>
+            <div className="mt-5 flex flex-wrap items-center gap-4 text-xs text-text-dim">
+              <span className="flex items-center gap-2">
+                <span
+                  className="size-6 rounded-md border border-border"
+                  style={{ background: identidade.corPrincipal }}
+                  aria-hidden="true"
+                />
+                {identidade.corPrincipal}
+              </span>
+              <span className="flex items-center gap-2">
+                <span
+                  className="size-6 rounded-md border border-border"
+                  style={{ background: identidade.corSecundaria }}
+                  aria-hidden="true"
+                />
+                {identidade.corSecundaria}
+              </span>
             </div>
           </Cartao>
         </div>

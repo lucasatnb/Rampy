@@ -1,6 +1,8 @@
 import { Bell, ChevronDown, Menu, Search } from "lucide-react";
 import { NavLink } from "react-router-dom";
 import { AlternadorTema } from "@/components/alternador-tema";
+import { temPersonalizacao, useIdentidade } from "@/dados/empresa";
+import { cn } from "@/lib/utils";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -23,6 +25,8 @@ export function Cabecalho({
     perfil === "gestor"
       ? "Buscar colaboradores, trilhas, relatórios..."
       : "Buscar trilhas, aulas ou competências...";
+  const identidade = useIdentidade();
+  const personalizada = perfil === "funcionario" && temPersonalizacao(identidade);
 
   return (
     <div className="flex h-16 items-center gap-3 px-4 sm:px-6">
@@ -81,7 +85,14 @@ export function Cabecalho({
               aria-label="Abrir perfil"
               className="flex min-h-11 items-center gap-1 rounded-pill px-1 hover:bg-surface-raised"
             >
-              <span className="grid size-9 place-items-center rounded-full bg-primary-soft font-display text-sm font-bold text-primary-on-soft">
+              <span
+                className={cn(
+                  "grid size-9 place-items-center rounded-full font-display text-sm font-bold",
+                  personalizada
+                    ? "empresa-avatar"
+                    : "bg-primary-soft text-primary-on-soft",
+                )}
+              >
                 LS
               </span>
               <ChevronDown size={16} className="text-text-dim" aria-hidden="true" />
