@@ -1,7 +1,8 @@
-import { Accessibility, Bell, ChevronDown, Menu, Search } from "lucide-react";
+import { Accessibility, ArrowUpRight, Bell, ChevronDown, Menu, Search } from "lucide-react";
 import { NavLink } from "react-router-dom";
 import { AlternadorTema } from "@/components/alternador-tema";
 import { temPersonalizacao, useIdentidade } from "@/dados/empresa";
+import { pessoas } from "@/dados/perfis";
 import { cn } from "@/lib/utils";
 import {
   DropdownMenu,
@@ -29,6 +30,7 @@ export function Cabecalho({
       : "Buscar trilhas, aulas ou competências...";
   const identidade = useIdentidade();
   const personalizada = perfil === "funcionario" && temPersonalizacao(identidade);
+  const pessoa = pessoas[perfil];
 
   return (
     <div className="flex h-16 items-center gap-3 px-4 sm:px-6">
@@ -105,13 +107,26 @@ export function Cabecalho({
                     : "bg-primary-soft text-primary-on-soft",
                 )}
               >
-                LS
+                {pessoa.iniciais}
               </span>
               <ChevronDown size={16} className="text-text-dim" aria-hidden="true" />
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-52">
-            <DropdownMenuLabel>Lucas Souza</DropdownMenuLabel>
+            <DropdownMenuLabel>{pessoa.nome}</DropdownMenuLabel>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem asChild>
+              <a
+                href={perfil === "gestor" ? "/funcionario" : "/gestor"}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {perfil === "gestor"
+                  ? "Abrir área do funcionário"
+                  : "Abrir área do gestor"}
+                <ArrowUpRight size={14} className="ml-auto" aria-hidden="true" />
+              </a>
+            </DropdownMenuItem>
             <DropdownMenuSeparator />
             {perfil === "funcionario" ? (
               <DropdownMenuItem asChild>

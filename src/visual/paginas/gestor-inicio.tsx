@@ -5,6 +5,7 @@ import {
   pendencias,
   progressoTrilhas,
 } from "@/dados/gestor";
+import { pessoas } from "@/dados/perfis";
 import { CabecalhoPagina } from "@/components/componentes/cabecalho-pagina";
 import { Cartao } from "@/components/componentes/cartao";
 import { GraficoEvolucao } from "@/components/componentes/grafico-evolucao";
@@ -25,7 +26,7 @@ export function GestorInicio() {
     <AppShell perfil="gestor">
       <CabecalhoPagina
         data="Quarta-feira, 26 de novembro"
-        titulo="Olá, Gestor."
+        titulo={`Olá, ${pessoas.gestor.nome}.`}
         subtitulo="Acompanhe o desenvolvimento da sua equipe na Rampy."
       />
 

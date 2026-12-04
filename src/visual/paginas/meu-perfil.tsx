@@ -4,6 +4,7 @@ import {
   competenciasAluno,
   conquistas,
 } from "@/dados/funcionario-internas";
+import { pessoas } from "@/dados/perfis";
 import { Cartao } from "@/components/componentes/cartao";
 import { ChipEstado } from "@/components/componentes/chip-estado";
 import { BarraProgresso } from "@/components/componentes/progresso";
@@ -13,6 +14,8 @@ import { PaginaInterna } from "@/components/componentes/pagina-interna";
 const dias = Array.from({ length: 35 }, (_, i) => i < 12);
 
 export function MeuPerfil() {
+  const pessoa = pessoas.funcionario;
+
   return (
     <PaginaInterna
       perfil="funcionario"
@@ -20,10 +23,10 @@ export function MeuPerfil() {
       subtitulo="Acompanhe sua evolução, conquistas e desenvolvimento na Rampy."
     >
       <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
-        <Cartao titulo="Lucas Oliveira">
+        <Cartao titulo={pessoa.nome}>
           <div className="flex flex-wrap items-start gap-4">
             <span className="grid size-16 shrink-0 place-items-center rounded-full bg-primary-soft font-display text-xl font-bold text-primary-on-soft">
-              LO
+              {pessoa.iniciais}
             </span>
             <div className="min-w-0 flex-1">
               <p className="flex items-center gap-2 text-sm text-text-dim">

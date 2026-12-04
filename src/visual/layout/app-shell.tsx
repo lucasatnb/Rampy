@@ -32,6 +32,13 @@ export function AppShell({
   }, [preferencias]);
 
   useEffect(() => {
+    document.title =
+      perfil === "gestor"
+        ? "Rampy · Área do gestor"
+        : "Rampy · Área do funcionário";
+  }, [perfil]);
+
+  useEffect(() => {
     const raiz = document.documentElement;
     if (perfil !== "funcionario") {
       raiz.removeAttribute("data-empresa");

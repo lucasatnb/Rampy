@@ -1,5 +1,5 @@
 export const aluno = {
-  nome: "Lucas",
+  nome: "Lucas Oliveira",
   curso: "Introdução ao Docker",
   trilha: "Engenharia de Software",
   progresso: 65,
