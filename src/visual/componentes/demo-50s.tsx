@@ -1,13 +1,11 @@
 import { useEffect } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
-import { ArrowUpRight, Pause, Play, RotateCcw, X } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import { ArrowUpRight, Pause, Play, RotateCcw, Settings2, X } from "lucide-react";
 import {
   alternarPausa,
   encerrarDemo,
   recomecarDemo,
   registrarNavegador,
-  totalCenas,
-  totalDemo,
   useDemo,
 } from "@/dados/demo";
 
@@ -18,7 +16,6 @@ import {
 export function Demo50s() {
   const demo = useDemo();
   const navigate = useNavigate();
-  const { pathname } = useLocation();
 
   useEffect(() => {
     registrarNavegador((rota) => navigate(rota));
@@ -29,7 +26,7 @@ export function Demo50s() {
     function aoTeclar(evento: KeyboardEvent) {
       if (evento.key === "Escape" && demo.ativo) {
         encerrarDemo();
-        navigate("/gestor");
+        navigate("/demo");
       }
     }
     window.addEventListener("keydown", aoTeclar);
@@ -37,6 +34,11 @@ export function Demo50s() {
   }, [demo.ativo, navigate]);
 
   if (!demo.ativo) return null;
+
+  function parar(destino: string) {
+    encerrarDemo();
+    navigate(destino);
+  }
 
   if (demo.finalizado) {
     return (
@@ -63,26 +65,30 @@ export function Demo50s() {
             </button>
             <button
               type="button"
-              onClick={() => {
-                encerrarDemo();
-                navigate("/gestor");
-              }}
+              onClick={() => parar("/gestor")}
               className="inline-flex min-h-11 items-center justify-center gap-2 rounded-pill bg-[#2FE3DE] px-6 text-sm font-bold text-[#04171b] hover:brightness-95"
             >
               Abrir o Rampy
               <ArrowUpRight size={16} aria-hidden="true" />
             </button>
           </div>
+          <Link
+            to="/demo"
+            onClick={() => encerrarDemo()}
+            className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-white/50 underline-offset-4 hover:text-white hover:underline"
+          >
+            <Settings2 size={13} aria-hidden="true" />
+            Editar o roteiro
+          </Link>
         </section>
       </div>
     );
   }
 
-  if (!demo.cena) return null;
+  if (!demo.passo) return null;
 
-  const total = totalCenas();
-  const area = pathname.startsWith("/funcionario") ? "Funcionário" : "Gestor";
-  const totalSegundos = Math.round(totalDemo() / 1000);
+  const total = demo.total || 1;
+  const totalSegundos = Math.round(demo.duracaoTotal / 1000);
 
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-0 z-50 px-3 pb-3 sm:px-4 sm:pb-4">
@@ -93,21 +99,18 @@ export function Demo50s() {
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <p className="text-[11px] font-semibold tracking-[0.12em] text-[#8ff5ef] uppercase">
-              {area} · {demo.indice + 1} de {total} · {totalSegundos}s
+              {demo.area} · {demo.indice + 1} de {total} · {totalSegundos}s
             </p>
             <p
               aria-live="polite"
               className="mt-1 font-display text-base leading-snug font-semibold"
             >
-              {demo.cena.rotulo}
+              {demo.passo.legenda}
             </p>
           </div>
           <button
             type="button"
-            onClick={() => {
-              encerrarDemo();
-              navigate("/gestor");
-            }}
+            onClick={() => parar("/demo")}
             aria-label="Encerrar demonstração"
             className="grid size-9 shrink-0 place-items-center rounded-pill text-white/60 hover:bg-white/10 hover:text-white"
           >
@@ -124,7 +127,10 @@ export function Demo50s() {
 
         <div className="mt-3 flex items-center gap-2">
           <span className="inline-flex items-center gap-1.5 text-[11px] text-white/45">
-            <span className="size-1.5 animate-pulse rounded-full bg-[#2FE3DE]" aria-hidden="true" />
+            <span
+              className="size-1.5 animate-pulse rounded-full bg-[#2FE3DE]"
+              aria-hidden="true"
+            />
             Gravando a demonstração
           </span>
           <button
