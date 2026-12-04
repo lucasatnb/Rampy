@@ -1,4 +1,5 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { Demo50s } from "@/components/componentes/demo-50s";
 import { Ajuda } from "@/components/paginas/ajuda";
 import { AvaliacoesFuncionario } from "@/components/paginas/avaliacoes-funcionario";
 import { AvaliacoesGestor } from "@/components/paginas/avaliacoes-gestor";
@@ -7,6 +8,7 @@ import { ChavesApi } from "@/components/paginas/chaves-api";
 import { ColaboradoresGestor } from "@/components/paginas/colaboradores-gestor";
 import { ConteudoGestor } from "@/components/paginas/conteudo-gestor";
 import { Configuracoes } from "@/components/paginas/configuracoes";
+import { DemoPagina } from "@/components/paginas/demo";
 import { DemandasFuncionario } from "@/components/paginas/demandas-funcionario";
 import { DemandasGestor } from "@/components/paginas/demandas-gestor";
 import { EmpresaGestor } from "@/components/paginas/empresa-gestor";
@@ -47,9 +49,11 @@ export function App() {
         <Route path="/funcionario/ajuda" element={<Ajuda perfil="funcionario" />} />
         <Route path="/funcionario/configuracoes" element={<Configuracoes perfil="funcionario" />} />
         <Route path="/propaganda" element={<Propaganda />} />
+        <Route path="/demo" element={<DemoPagina />} />
 
         <Route path="*" element={<Navigate to="/gestor" replace />} />
       </Routes>
+      <Demo50s />
     </BrowserRouter>
   );
 }

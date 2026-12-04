@@ -158,17 +158,23 @@ export function criarDemanda(dados: {
   prazo: string;
 }) {
   const hoje = new Date().toISOString().slice(0, 10);
+  const id = `d-${Date.now()}`;
   gravar([
     ...ler(),
     {
       ...dados,
-      id: `d-${Date.now()}`,
+      id,
       destinatario: "",
       criadaEm: hoje,
       status: "Disponível",
       recusas: [],
     },
   ]);
+  return id;
+}
+
+export function removerDemanda(id: string) {
+  gravar(ler().filter((demanda) => demanda.id !== id));
 }
 
 export function pegarDemanda(id: string, colaborador: string) {

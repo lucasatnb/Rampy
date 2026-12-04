@@ -8,6 +8,7 @@ import {
   passosTour,
   useTour,
 } from "@/dados/tour";
+import { useDemo } from "@/dados/demo";
 import { BarraProgresso } from "./progresso";
 
 /**
@@ -16,12 +17,15 @@ import { BarraProgresso } from "./progresso";
  */
 export function TourDemo() {
   const tour = useTour();
+  const demo = useDemo();
   const navigate = useNavigate();
 
   useEffect(() => {
     if (!tour.ativo) return;
     window.scrollTo(0, 0);
   }, [tour.ativo, tour.passo?.id]);
+
+  if (demo.ativo) return null;
 
   function abrir(indice: number) {
     irParaPasso(indice);
@@ -91,6 +95,15 @@ export function TourDemo() {
           >
             <Sparkles size={14} aria-hidden="true" />
             Propaganda
+          </a>
+          <a
+            href="/demo"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-9 items-center gap-1.5 rounded-pill px-2 text-xs font-semibold text-primary hover:bg-primary-soft"
+          >
+            <Play size={13} fill="currentColor" aria-hidden="true" />
+            Demo 50 s
           </a>
 
           <div className="ml-auto flex items-center gap-2">

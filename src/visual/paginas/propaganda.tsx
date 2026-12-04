@@ -182,13 +182,22 @@ export function Propaganda() {
               {atual.texto}
             </p>
             {ultima ? (
-              <Link
-                to="/gestor"
-                className="mt-6 inline-flex min-h-12 items-center gap-2 rounded-pill bg-[#2FE3DE] px-6 text-sm font-bold text-[#04171b] hover:brightness-95"
-              >
-                Abrir o Rampy
-                <ArrowRight size={16} aria-hidden="true" />
-              </Link>
+              <div className="mt-6 flex flex-col items-start gap-2">
+                <Link
+                  to="/gestor"
+                  className="inline-flex min-h-12 items-center gap-2 rounded-pill bg-[#2FE3DE] px-6 text-sm font-bold text-[#04171b] hover:brightness-95"
+                >
+                  Abrir o Rampy
+                  <ArrowRight size={16} aria-hidden="true" />
+                </Link>
+                <Link
+                  to="/demo"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-pill px-2 text-xs font-semibold text-white/70 underline-offset-4 hover:text-white hover:underline"
+                >
+                  <Play size={13} fill="currentColor" aria-hidden="true" />
+                  Ver a demonstração de 50 s
+                </Link>
+              </div>
             ) : null}
           </div>
 
