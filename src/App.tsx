@@ -14,6 +14,7 @@ import { FuncionarioInicio } from "@/components/paginas/funcionario-inicio";
 import { GestorInicio } from "@/components/paginas/gestor-inicio";
 import { MeuPerfil } from "@/components/paginas/meu-perfil";
 import { MinhasTrilhas } from "@/components/paginas/minhas-trilhas";
+import { Propaganda } from "@/components/paginas/propaganda";
 import { RelatoriosGestor } from "@/components/paginas/relatorios-gestor";
 import { TrilhaEditor } from "@/components/paginas/trilha-editor";
 import { TrilhasGestor } from "@/components/paginas/trilhas-gestor";
@@ -45,6 +46,7 @@ export function App() {
         <Route path="/funcionario/perfil" element={<MeuPerfil />} />
         <Route path="/funcionario/ajuda" element={<Ajuda perfil="funcionario" />} />
         <Route path="/funcionario/configuracoes" element={<Configuracoes perfil="funcionario" />} />
+        <Route path="/propaganda" element={<Propaganda />} />
 
         <Route path="*" element={<Navigate to="/gestor" replace />} />
       </Routes>

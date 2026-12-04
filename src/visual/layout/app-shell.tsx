@@ -10,6 +10,7 @@ import {
   useAcessibilidade,
 } from "@/dados/acessibilidade";
 import { temPersonalizacao, useIdentidade, variaveisDeIdentidade } from "@/dados/empresa";
+import { TourDemo } from "@/components/componentes/tour-demo";
 import { Cabecalho } from "./cabecalho";
 import type { Perfil } from "./navegacao";
 import { Sidebar } from "./sidebar";
@@ -126,6 +127,8 @@ export function AppShell({
           </div>
         </SheetContent>
       </Sheet>
+
+      <TourDemo />
     </div>
   );
 }
